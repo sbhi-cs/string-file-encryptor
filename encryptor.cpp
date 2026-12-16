@@ -1,7 +1,15 @@
 #include <iostream>
+#include <string>
+#include <cstring>
+
+int parsecaesarshift(std::string);
 
 int main(int argc, char* argv[])
 {
+    std::string inputstr; // in case of string mode encrypt
+    int caesarshift = 0; // incase its a caesar cipher
+
+
     // following bools are for which algos to use
     bool encryptmode = false;
     bool decryptmode = false;
@@ -69,6 +77,7 @@ int main(int argc, char* argv[])
     }
     // END OF THIRD ARGUMENT CHECK
 
+    // THIS PART IS JUST FOR DEBUGGING
     if(encryptmode)
     {
         std::cout << "encrypt\n";
@@ -89,7 +98,61 @@ int main(int argc, char* argv[])
     {
         std::cout << "caesar\n";
     }
+    // END OF DEBUG OUTPUT
+    
+    if(stringmode)
+    {
+        std::cout << "What's the text you want to encrypt/decrypt? ";
+        std::getline(std::cin, inputstr);
+    }
+    if(caesarmode)
+    {
+        std::string tempshiftinput;
+
+        std::cout << "What's the caesar shift? ";
+        std::getline(std::cin, tempshiftinput);
+
+        caesarshift = parsecaesarshift(tempshiftinput);
+
+        std::cout << caesarshift;
+    }
 
     return 0;
     // RETURN CODES: 0 IS PROGRAM WENT THROUGH PROPERLY, 1 IS NOT RIGHT AMOUNT OF CLI ARGS, 2 IS IMPROPER CLI ARG (NOT A VALID ARG)
+}
+
+int parsecaesarshift(std::string tempshiftinput)
+{
+    bool shiftsign = false;
+    int caesarshift = 0;
+    
+    if(tempshiftinput.length() == 0)
+        {
+            std::cout << "Give a proper shift value";
+            return 3;
+        }
+        for(int i = 0; i < tempshiftinput.length(); i++)
+        {
+            if(tempshiftinput[i] == '-' && !shiftsign)
+            {
+                shiftsign = true;
+            }
+            else if(!std::isdigit(tempshiftinput[i]))
+            {
+                std::cout << "Shift value must be a number, not a character";
+                return 4;
+            }
+            else
+            {
+                caesarshift *= 10;
+                caesarshift += (int(tempshiftinput[i]) - '0');
+            }
+            // ALGO MULT BY 10 AND ADD INPUTED NUMBER TO GET THE CAESAR SHIFT MANUALLY
+        }
+        if(shiftsign)
+        {
+            caesarshift *= -1;
+        }
+
+    return caesarshift;
 }
