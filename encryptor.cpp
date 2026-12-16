@@ -112,13 +112,38 @@ int main(int argc, char* argv[])
         std::cout << "What's the caesar shift? ";
         std::getline(std::cin, tempshiftinput);
 
+        if(tempshiftinput.length() == 0)
+        {
+            std::cout << "Give a proper shift value";
+            return 3;
+        }
+
+        for(int i = 0; i < tempshiftinput.length(); i++)
+        {
+            if(!std::isdigit(tempshiftinput[i]))
+            {
+                std::cout << "Shift value must be a number, not a character";
+                return 3;
+            }
+        }
+
         caesarshift = parsecaesarshift(tempshiftinput);
 
-        std::cout << caesarshift;
+        if(stringmode)
+        {
+            for(int i = 0; i < inputstr.length(); i++)
+            {
+                inputstr[i] += caesarshift;
+                // now fix edge cases and keep caps and special characters consistent in output
+            }
+            // this part will shift words when taken input yes
+            std::cout << inputstr;
+        }
     }
 
     return 0;
     // RETURN CODES: 0 IS PROGRAM WENT THROUGH PROPERLY, 1 IS NOT RIGHT AMOUNT OF CLI ARGS, 2 IS IMPROPER CLI ARG (NOT A VALID ARG)
+    // 3 IS CAESARSHIFT PARSING ERROR
 }
 
 int parsecaesarshift(std::string tempshiftinput)
@@ -126,23 +151,15 @@ int parsecaesarshift(std::string tempshiftinput)
     bool shiftsign = false;
     int caesarshift = 0;
     
-    if(tempshiftinput.length() == 0)
-        {
-            std::cout << "Give a proper shift value";
-            return 3;
-        }
+
         for(int i = 0; i < tempshiftinput.length(); i++)
         {
             if(tempshiftinput[i] == '-' && !shiftsign)
             {
                 shiftsign = true;
             }
-            else if(!std::isdigit(tempshiftinput[i]))
-            {
-                std::cout << "Shift value must be a number, not a character";
-                return 4;
-            }
-            else
+
+            if(isdigit(tempshiftinput[i]))
             {
                 caesarshift *= 10;
                 caesarshift += (int(tempshiftinput[i]) - '0');
