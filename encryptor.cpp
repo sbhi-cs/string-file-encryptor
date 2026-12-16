@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <cstring>
+#include <cctype>
 
 int parsecaesarshift(std::string);
 
@@ -131,9 +132,17 @@ int main(int argc, char* argv[])
 
         if(stringmode)
         {
+            caesarshift %= 26; // so things dont get too out of hand and also it wraps after 26 anyways
             for(int i = 0; i < inputstr.length(); i++)
             {
-                inputstr[i] += caesarshift;
+                if(isupper(inputstr[i]))
+                {
+                    inputstr[i] = ((inputstr[i] + caesarshift - 'A') % 26) + 'A';
+                }
+                else if(islower(inputstr[i]))
+                {
+                    inputstr[i] = ((inputstr[i] + caesarshift - 'a') % 26) + 'a';
+                }
                 // now fix edge cases and keep caps and special characters consistent in output
             }
             // this part will shift words when taken input yes
