@@ -4,10 +4,12 @@
 #include <cctype>
 
 int parsecaesarshift(std::string);
+std::string caesarencrypt(std::string inputstr, int caesarshift);
 
 int main(int argc, char* argv[])
 {
-    std::string inputstr; // in case of string mode encrypt
+    std::string inputstr; // in case of string mode encrypt/decrypt
+    std::string inputfile; // in case of a file mode encrypt/decrypt
     int caesarshift = 0; // incase its a caesar cipher
 
 
@@ -104,25 +106,42 @@ int main(int argc, char* argv[])
     if(stringmode)
     {
         std::cout << "What's the text you want to encrypt/decrypt? ";
-        std::getline(std::cin, inputstr);
+        std::getline(std::cin, inputstr); // get the string to encrypt or decrypt
     }
+    else if(filemode)
+    {
+        std::cout << "What's the name of the file you want to encrypt/decrypt? ";
+        std::cin >> inputfile;
+    }
+
     if(caesarmode)
     {
-        std::string tempshiftinput;
+        std::string tempshiftinput; // string that should hold the number but parse later
 
-        std::cout << "What's the caesar shift? ";
-        std::getline(std::cin, tempshiftinput);
+        if(encryptmode)
+        {
+            std::cout << "What's the caesar shift? ";
+        }
+        else if(decryptmode)
+        {
+            std::cout << "What's the shift you want to decode? (will negative the shift) ";
+        }
+        std::getline(std::cin, tempshiftinput); // get the shift
+
+
 
         if(tempshiftinput.length() == 0)
         {
+            // if shift given is literally nothing
             std::cout << "Give a proper shift value";
             return 3;
         }
 
         for(int i = 0; i < tempshiftinput.length(); i++)
         {
-            if(!std::isdigit(tempshiftinput[i]))
+            if(!std::isdigit(tempshiftinput[i]) && tempshiftinput[i] != '-')
             {
+                // if the given value isnt a digit
                 std::cout << "Shift value must be a number, not a character";
                 return 3;
             }
@@ -130,22 +149,17 @@ int main(int argc, char* argv[])
 
         caesarshift = parsecaesarshift(tempshiftinput);
 
+        if(decryptmode)
+        {
+            // if we decrypting
+            caesarshift *= -1;
+            // then negative the shift
+            // since decrypting a shift of 7 means going back 7 so shift of -7
+        }
+
         if(stringmode)
         {
-            caesarshift %= 26; // so things dont get too out of hand and also it wraps after 26 anyways
-            for(int i = 0; i < inputstr.length(); i++)
-            {
-                if(isupper(inputstr[i]))
-                {
-                    inputstr[i] = ((inputstr[i] + caesarshift - 'A') % 26) + 'A';
-                }
-                else if(islower(inputstr[i]))
-                {
-                    inputstr[i] = ((inputstr[i] + caesarshift - 'a') % 26) + 'a';
-                }
-                // now fix edge cases and keep caps and special characters consistent in output
-            }
-            // this part will shift words when taken input yes
+            inputstr = caesarencrypt(inputstr, caesarshift);
             std::cout << inputstr;
         }
     }
@@ -181,4 +195,46 @@ int parsecaesarshift(std::string tempshiftinput)
         }
 
     return caesarshift;
+}
+
+std::string caesarencrypt(std::string inputstr, int caesarshift)
+{
+    caesarshift %= 26; // so things dont get too out of hand and also it wraps after 26 anyways
+    for(int i = 0; i < inputstr.length(); i++)
+    {
+        if(isupper(inputstr[i]))
+        {
+            // in case of capital letter
+            inputstr[i] = ((inputstr[i] + caesarshift - 'A') % 26) + 'A';
+            if(inputstr[i] < 'A')
+            {
+                inputstr[i] += 26;
+            }
+            else if(inputstr[i] > 'Z')
+            {
+                inputstr[i] -= 26;
+            }
+        }
+        else if(islower(inputstr[i]))
+        {
+            // in case of lowercase
+            inputstr[i] = ((inputstr[i] + caesarshift - 'a') % 26) + 'a';
+            if(inputstr[i] < 'a')
+            {
+                // if its less than a so weird char
+                // wrap it back around
+                inputstr[i] += 26;
+            }
+            else if(inputstr[i] > 'z')
+            {
+                // if its more than z so other weird char
+                // wrap it back arond
+                inputstr[i] -= 26;
+            }
+        }
+        // now fix edge cases and keep caps and special characters consistent in output
+    }
+    // this part will shift words when taken input yes
+    // TOMORROW ABSTRACT THE STRING ENCRYPTION, AND DEVLOG !!!
+    return inputstr;
 }
