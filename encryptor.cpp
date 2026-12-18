@@ -7,6 +7,7 @@
 
 int parsecaesarshift(std::string);
 std::string caesarstringencrypt(std::string inputstr, int caesarshift);
+void caesarfileencrypt(std::ifstream &infile, std::ofstream &outfile, int caesarshift);
 
 int main(int argc, char* argv[])
 {
@@ -131,13 +132,16 @@ int main(int argc, char* argv[])
 
         while(true)
         {
+            // loops until output file name is different than input file name (usually first try)
             std::cout << "What do you want to name the output file? (do not include file extension) ";
             std::cin >> outputfile;
+            // gets name of file to write into
             if(outputfile != inputfile)
             {
+                // check if output file name is equal to input file
                 break;
             }
-            std::cout << "Output file name CANNOT be same as input file name";
+            std::cout << "Output file name CANNOT be same as input file name\n";
         }
 
         std::string extension;
@@ -225,12 +229,9 @@ int main(int argc, char* argv[])
         }
         else if(filemode)
         {
-            char byte;
-            while(infile.get(byte))
-            {
-                byte = ((byte + 256 + caesarshift) % 256) - 256;
-                outfile.put(byte);
-            }
+            caesarfileencrypt(infile, outfile, caesarshift);
+            // PUSH THAT, THEN START ANOTHER STRING CIPHER/ENCRYPTOR
+            // ALSO DEVLOG!!!
         }
     }
 
@@ -307,4 +308,15 @@ std::string caesarstringencrypt(std::string inputstr, int caesarshift)
     // this part will shift words when taken input yes
     // TOMORROW ABSTRACT THE STRING ENCRYPTION, AND DEVLOG !!!
     return inputstr;
+}
+
+void caesarfileencrypt(std::ifstream &infile, std::ofstream &outfile, int caesarshift)
+{
+    caesarshift %= 256;
+        char byte;
+        while(infile.get(byte))
+        {
+            byte = ((byte + 256 + caesarshift) % 256) - 256;
+            outfile.put(byte);
+        }
 }
