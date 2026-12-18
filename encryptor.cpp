@@ -1,15 +1,20 @@
 #include <iostream>
+#include <fstream>
 #include <string>
 #include <cstring>
 #include <cctype>
+#include <cstdint>
 
 int parsecaesarshift(std::string);
-std::string caesarencrypt(std::string inputstr, int caesarshift);
+std::string caesarstringencrypt(std::string inputstr, int caesarshift);
 
 int main(int argc, char* argv[])
 {
     std::string inputstr; // in case of string mode encrypt/decrypt
     std::string inputfile; // in case of a file mode encrypt/decrypt
+    std::string outputfile;
+    std::ifstream infile;
+    std::ofstream outfile;
     int caesarshift = 0; // incase its a caesar cipher
 
 
@@ -112,7 +117,51 @@ int main(int argc, char* argv[])
     {
         std::cout << "What's the name of the file you want to encrypt/decrypt? ";
         std::cin >> inputfile;
+        infile.open(inputfile, std::ios::binary);
+        // gets the filename and opens a file
+
+
+
+        if(!infile)
+        {
+            // end program if file doesnt exist
+            std::cout << "File doesn't exist\n";
+            return 4;
+        }
+
+        while(true)
+        {
+            std::cout << "What do you want to name the output file? (do not include file extension) ";
+            std::cin >> outputfile;
+            if(outputfile != inputfile)
+            {
+                break;
+            }
+            std::cout << "Output file name CANNOT be same as input file name";
+        }
+
+        std::string extension;
+        bool append = false;
+        for(int i = 0; i < inputfile.length(); i++)
+        {
+            if(inputfile[i] == '.')
+            {
+                append = true;
+                extension = "";
+            }
+
+            if(append)
+            {
+                extension.push_back(inputfile[i]);
+            }
+        }
+
+        outputfile += extension;
+
+        outfile.open(outputfile, std::ios::binary);
     }
+
+
 
     if(caesarmode)
     {
@@ -126,6 +175,7 @@ int main(int argc, char* argv[])
         {
             std::cout << "What's the shift you want to decode? (will negative the shift) ";
         }
+        std::cin.ignore(1000, '\n');
         std::getline(std::cin, tempshiftinput); // get the shift
 
 
@@ -137,9 +187,20 @@ int main(int argc, char* argv[])
             return 3;
         }
 
+        bool isneg = false;
+
         for(int i = 0; i < tempshiftinput.length(); i++)
         {
-            if(!std::isdigit(tempshiftinput[i]) && tempshiftinput[i] != '-')
+            if(tempshiftinput[i] == '-')
+            {
+                if(isneg == true)
+                {
+                    std::cout << "Shift value must be a number, not a character";
+                    return 3;
+                }
+                isneg = true;
+            }
+            else if(!std::isdigit(tempshiftinput[i]))
             {
                 // if the given value isnt a digit
                 std::cout << "Shift value must be a number, not a character";
@@ -159,8 +220,17 @@ int main(int argc, char* argv[])
 
         if(stringmode)
         {
-            inputstr = caesarencrypt(inputstr, caesarshift);
+            inputstr = caesarstringencrypt(inputstr, caesarshift);
             std::cout << inputstr;
+        }
+        else if(filemode)
+        {
+            char byte;
+            while(infile.get(byte))
+            {
+                byte = ((byte + 256 + caesarshift) % 256) - 256;
+                outfile.put(byte);
+            }
         }
     }
 
@@ -197,7 +267,7 @@ int parsecaesarshift(std::string tempshiftinput)
     return caesarshift;
 }
 
-std::string caesarencrypt(std::string inputstr, int caesarshift)
+std::string caesarstringencrypt(std::string inputstr, int caesarshift)
 {
     caesarshift %= 26; // so things dont get too out of hand and also it wraps after 26 anyways
     for(int i = 0; i < inputstr.length(); i++)
