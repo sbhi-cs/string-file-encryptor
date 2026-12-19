@@ -17,6 +17,7 @@ int main(int argc, char* argv[])
     std::ifstream infile;
     std::ofstream outfile;
     int caesarshift = 0; // incase its a caesar cipher
+    std::string vigenerekey;
 
 
     // following bools are for which algos to use
@@ -25,6 +26,7 @@ int main(int argc, char* argv[])
     bool filemode = false;
     bool stringmode = false;
     bool caesarmode = false;
+    bool vigeneremode = false;
 
     // WHAT TO DO:
     // IMPLEMENT CAESAR CIPHER FOR STRINGS, THEN IMPLEMENT FOR FILE
@@ -79,35 +81,16 @@ int main(int argc, char* argv[])
     {
         caesarmode = true;
     }
+    else if(strcmp(argv[3], "-v") == 0)
+    {
+        vigeneremode = true;
+    }
     else
     {
         std::cout << "not a proper input for a cipher or maybe i just havent added yet\n";
         return 2;
     }
     // END OF THIRD ARGUMENT CHECK
-
-    // THIS PART IS JUST FOR DEBUGGING
-    if(encryptmode)
-    {
-        std::cout << "encrypt\n";
-    }
-    if(decryptmode)
-    {
-        std::cout << "decrypt\n";
-    }
-    if(stringmode)
-    {
-        std::cout << "string\n";
-    }
-    if(filemode)
-    {
-        std::cout << "file\n";
-    }
-    if(caesarmode)
-    {
-        std::cout << "caesar\n";
-    }
-    // END OF DEBUG OUTPUT
     
     if(stringmode)
     {
@@ -120,8 +103,6 @@ int main(int argc, char* argv[])
         std::cin >> inputfile;
         infile.open(inputfile, std::ios::binary);
         // gets the filename and opens a file
-
-
 
         if(!infile)
         {
@@ -230,8 +211,92 @@ int main(int argc, char* argv[])
         else if(filemode)
         {
             caesarfileencrypt(infile, outfile, caesarshift);
-            // PUSH THAT, THEN START ANOTHER STRING CIPHER/ENCRYPTOR
-            // ALSO DEVLOG!!!
+        }
+    }
+
+    else if(vigeneremode)
+    {
+        std::string preparsekey;
+        
+        if(encryptmode)
+        {
+            std::cout << "What's the encryption key? ";
+        }
+        else if(decryptmode)
+        {
+            std::cout << "What's the decryption key? ";
+        }
+        std::cin >> preparsekey;
+        
+        for(int i = 0; i < preparsekey.length(); i++)
+        {
+            if(!std::isalpha(preparsekey[i]) && stringmode)
+            {
+                // this is only for strings it must be a word
+                // otherwise in file mode its fine since itll just shift upto 255 anyways
+                std::cout << "Key must be only letters, no special characters or numbers\n";
+                return 3;
+            }
+            vigenerekey.push_back(preparsekey[i]);
+        }
+        
+        if(stringmode)
+        {
+            int keyindex = 0;
+            bool upper;
+            for(int i = 0; i < inputstr.length(); i++)
+            {
+                if(std::isupper(inputstr[i]))
+                {
+                    inputstr[i] -= 'A';
+                    upper = true;
+                }
+                else if(std::islower(inputstr[i]))
+                {
+                    inputstr[i] -= 'a';
+                    upper = false;
+                }
+                else if(!std::isalpha(inputstr[i]))
+                {
+                    continue;
+                }
+
+                if(encryptmode)
+                {
+                    inputstr[i] += (toupper(vigenerekey[keyindex]) - 'A');
+                }
+                else if(decryptmode)
+                {
+                    inputstr[i] -= (toupper(vigenerekey[keyindex]) - 'A');
+                }
+
+                // part below for text wrapping
+                if(inputstr[i] < 0)
+                {
+                    inputstr[i] += 26;
+                }
+                else if(inputstr[i] > 25)
+                {
+                    inputstr[i] -= 26;
+                }
+
+                inputstr[i] += 'A';
+                if(!upper)
+                {
+                    inputstr[i] += 32;
+                }
+
+                keyindex += 1;
+                if(keyindex >= vigenerekey.length())
+                {
+                    keyindex = 0;
+                }
+            }
+
+            std::cout << inputstr << "\n";
+            // TOMORROW PLS CLEAN UP THE CODE
+            // THESE IF STATEMENTS LOOK SO HORRIBLE AND THERES DEFFO A BETTER WAY OR ATLEAST JST ABSTRACT FOR IT TO LOOK BETTER
+            // ALSO AFTER THAT ADD VIGENERE FOR FILES
         }
     }
 
