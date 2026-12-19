@@ -8,6 +8,7 @@
 int parsecaesarshift(std::string);
 std::string caesarstringencrypt(std::string inputstr, int caesarshift);
 void caesarfileencrypt(std::ifstream &infile, std::ofstream &outfile, int caesarshift);
+std::string vigenerestringencrypt(std::string inputstr, std::string vigenerekey, bool encryptmode, bool decryptmode);
 
 int main(int argc, char* argv[])
 {
@@ -242,56 +243,7 @@ int main(int argc, char* argv[])
         
         if(stringmode)
         {
-            int keyindex = 0;
-            bool upper;
-            for(int i = 0; i < inputstr.length(); i++)
-            {
-                if(std::isupper(inputstr[i]))
-                {
-                    inputstr[i] -= 'A';
-                    upper = true;
-                }
-                else if(std::islower(inputstr[i]))
-                {
-                    inputstr[i] -= 'a';
-                    upper = false;
-                }
-                else if(!std::isalpha(inputstr[i]))
-                {
-                    continue;
-                }
-
-                if(encryptmode)
-                {
-                    inputstr[i] += (toupper(vigenerekey[keyindex]) - 'A');
-                }
-                else if(decryptmode)
-                {
-                    inputstr[i] -= (toupper(vigenerekey[keyindex]) - 'A');
-                }
-
-                // part below for text wrapping
-                if(inputstr[i] < 0)
-                {
-                    inputstr[i] += 26;
-                }
-                else if(inputstr[i] > 25)
-                {
-                    inputstr[i] -= 26;
-                }
-
-                inputstr[i] += 'A';
-                if(!upper)
-                {
-                    inputstr[i] += 32;
-                }
-
-                keyindex += 1;
-                if(keyindex >= vigenerekey.length())
-                {
-                    keyindex = 0;
-                }
-            }
+            inputstr = vigenerestringencrypt(inputstr, vigenerekey, encryptmode, decryptmode);
 
             std::cout << inputstr << "\n";
             // TOMORROW PLS CLEAN UP THE CODE
@@ -384,4 +336,59 @@ void caesarfileencrypt(std::ifstream &infile, std::ofstream &outfile, int caesar
             byte = ((byte + 256 + caesarshift) % 256) - 256;
             outfile.put(byte);
         }
+}
+
+std::string vigenerestringencrypt(std::string inputstr, std::string vigenerekey, bool encryptmode, bool decryptmode)
+{
+    int keyindex = 0;
+    bool upper;
+    for(int i = 0; i < inputstr.length(); i++)
+        {
+            // to get letter value from 0-25 (a=0 z=25)
+            if(std::isupper(inputstr[i]))
+            {
+                inputstr[i] -= 'A';
+                upper = true;
+            }
+            else if(std::islower(inputstr[i]))
+            {
+                inputstr[i] -= 'a';
+                upper = false;
+            }
+
+            else if(!std::isalpha(inputstr[i]))
+            {
+                continue;
+            }
+             if(encryptmode)
+            {
+                inputstr[i] += (toupper(vigenerekey[keyindex]) - 'A');
+            }
+            else if(decryptmode)
+            {
+                inputstr[i] -= (toupper(vigenerekey[keyindex]) - 'A');
+            }
+            // part below for text wrapping
+            if(inputstr[i] < 0)
+            {
+                inputstr[i] += 26;
+            }
+            else if(inputstr[i] > 25)
+            {
+                inputstr[i] -= 26;
+            }
+
+            inputstr[i] += 'A';
+
+            if(!upper)
+            {
+                inputstr[i] += 32;
+            }
+            keyindex += 1;
+            if(keyindex >= vigenerekey.length())
+            {
+                keyindex = 0;
+            }
+        }
+    return inputstr;
 }
