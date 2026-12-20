@@ -59,6 +59,7 @@
     * For example: "abcde" would be encoded as "1-2-3-4-5"
     * This cipher doesn't really work that well and can be spotted very easily, I just added it for fun :D
     * Note for the program: This cipher doesn't work as a file encryptor (for obvious reasons)
+    * Another note for the program: non alphabetic characters (including spaces) don't work here, its just a bunch of lowercase letters that will be outputted when decrypting
 
 ## How to run this program?
 1. Download the program for your OS at the release link: (insert link here)
