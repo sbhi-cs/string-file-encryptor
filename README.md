@@ -77,6 +77,9 @@
 * Yea not anything crazy i sorta just knew a bit about cryptography and basic ciphers and found it interesting
 
 ## Images:
-* Insert images here
+
+* Program encrypting "Hello there!" using the vigenere cipher with keyword "jim"
+<img width="1602" height="209" alt="Screenshot 2026-12-20 023228" src="https://github.com/user-attachments/assets/8bb8d6d6-20ac-4809-8b8e-75b4ec3a234b" />
+
 
 # Hope you find this cool :D
