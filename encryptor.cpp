@@ -23,12 +23,18 @@ int main(int argc, char* argv[])
 
 
     // following bools are for which algos to use
+    // ENCRYPT OR DECRYPT (arg1)
     bool encryptmode = false;
     bool decryptmode = false;
+
+    // FILE OR STRING (arg2)
     bool filemode = false;
     bool stringmode = false;
+
+    // WHICH CIPHER (arg3)
     bool caesarmode = false;
     bool vigeneremode = false;
+    bool atbashmode = false;
 
     // WHAT TO DO:
     // IMPLEMENT CAESAR CIPHER FOR STRINGS, THEN IMPLEMENT FOR FILE
@@ -57,7 +63,7 @@ int main(int argc, char* argv[])
     else
     {
         // if argument isnt proper input for this argument
-        std::cout << "giv proper input\n";
+        std::cout << "First command line argument should either be encrypt or decrypt (-e or -d)\n";
         return 2;
     }
     // END OF FIRST ARGUMENT CHECK
@@ -73,7 +79,7 @@ int main(int argc, char* argv[])
     }
     else
     {
-        std::cout << "giv proper input (cliarg2 edition)\n";
+        std::cout << "Second command line argument should either be string or file mode (-s or -f)\n";
         return 2;
     }
     // END OF SECOND ARGUMENT CHECK
@@ -242,6 +248,12 @@ int main(int argc, char* argv[])
             vigenerekey.push_back(preparsekey[i]);
         }
         
+        if(vigenerekey.length() == 0)
+        {
+            std::cout << "Key must have a length\n";
+            return 3;
+        }
+
         if(stringmode)
         {
             std::string outputstr = vigenerestringencrypt(inputstr, vigenerekey, encryptmode, decryptmode);
@@ -446,6 +458,5 @@ void vigenerefileencrypt(std::ifstream &infile, std::ofstream &outfile, std::str
                 {
                     keyindex = 0;
                 }
-                // abstract when come back
             }
 }
