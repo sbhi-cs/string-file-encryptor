@@ -300,7 +300,7 @@ int main(int argc, char* argv[])
     }
 
     std::string notuseful;
-    std::cout << "Submit anything to end program";
+    std::cout << "Submit anything to end program: ";
     std::cin >> notuseful;
     return 0;
     // RETURN CODES: 0 IS PROGRAM WENT THROUGH PROPERLY, 1 IS NOT RIGHT AMOUNT OF CLI ARGS, 2 IS IMPROPER CLI ARG (NOT A VALID ARG)
