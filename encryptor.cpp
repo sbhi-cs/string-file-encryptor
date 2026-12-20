@@ -10,6 +10,8 @@ std::string caesarstringencrypt(std::string inputstr, int caesarshift);
 void caesarfileencrypt(std::ifstream &infile, std::ofstream &outfile, int caesarshift);
 std::string vigenerestringencrypt(std::string inputstr, std::string vigenerekey, bool encryptmode, bool decryptmode);
 void vigenerefileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string vigenerekey, bool encryptmode, bool decryptmode);
+std::string atbashstringencrypt(std::string inputstr);
+void atbashfileencrypt(std::ifstream &infile, std::ofstream &outfile);
 
 int main(int argc, char* argv[])
 {
@@ -40,7 +42,6 @@ int main(int argc, char* argv[])
     // IMPLEMENT CAESAR CIPHER FOR STRINGS, THEN IMPLEMENT FOR FILE
     // MAYBE AFTER IMPLEMENT XOR BECAUSE I THINK THATS SOMETHING RIGHT?
     // ADD MORE AND MORE CIPHERS UNTIL REACH 10 HOURS
-    std::cout << argc << "\n";
     if(argc != 4)
     { 
         // this is for the proper 3 command line argument stuffs
@@ -92,6 +93,10 @@ int main(int argc, char* argv[])
     else if(strcmp(argv[3], "-v") == 0)
     {
         vigeneremode = true;
+    }
+    else if(strcmp(argv[3], "-at") == 0)
+    {
+        atbashmode = true;
     }
     else
     {
@@ -155,7 +160,7 @@ int main(int argc, char* argv[])
     }
 
 
-
+    // CAESAR CIPHER ENCYRYPTION/DECRYPTION
     if(caesarmode)
     {
         std::string tempshiftinput; // string that should hold the number but parse later
@@ -222,6 +227,8 @@ int main(int argc, char* argv[])
         }
     }
 
+
+    // VIGENERE CIPHER ENCRYPTION/DECRYPTION
     else if(vigeneremode)
     {
         std::string preparsekey;
@@ -266,6 +273,20 @@ int main(int argc, char* argv[])
         }
     }
 
+    // ATBASH ENCRYPTION/DECRYPTION
+    else if(atbashmode) // the funny thing about atbash cipher is that encrypting and decrypting is the same since it just mirrors
+    {
+        if(stringmode)
+        {
+            std::string outputstr = atbashstringencrypt(inputstr);
+            std::cout << outputstr << "\n";
+        }
+        else if(filemode)
+        {
+            atbashfileencrypt(infile, outfile);
+        }
+    }
+
     if(filemode)
     {
         if(encryptmode)
@@ -278,8 +299,9 @@ int main(int argc, char* argv[])
         }
     }
 
-    
+    std::string notuseful;
     std::cout << "Submit anything to end program";
+    std::cin >> notuseful;
     return 0;
     // RETURN CODES: 0 IS PROGRAM WENT THROUGH PROPERLY, 1 IS NOT RIGHT AMOUNT OF CLI ARGS, 2 IS IMPROPER CLI ARG (NOT A VALID ARG)
     // 3 IS CAESARSHIFT PARSING ERROR
@@ -459,4 +481,49 @@ void vigenerefileencrypt(std::ifstream &infile, std::ofstream &outfile, std::str
                     keyindex = 0;
                 }
             }
+}
+
+std::string atbashstringencrypt(std::string inputstr)
+{
+            for(int i = 0; i < inputstr.length(); i++)
+            {
+                bool upper;
+                
+                if(!isalpha(inputstr[i]))
+                {
+                    continue;
+                }
+                else if(isupper(inputstr[i]))
+                {
+                    inputstr[i] -= 'A'; // a becomes 0, z becomes 25, everything else middle
+                    upper = true;
+                }
+                else if(islower(inputstr[i]))
+                {
+                    inputstr[i] -= 'a';
+                    upper = false;
+                }
+
+                inputstr[i] = 25-inputstr[i];
+
+                inputstr[i] += 'A';
+                if(!upper)
+                {
+                    inputstr[i] += 32;
+                }
+            }
+    return inputstr;
+}
+
+void atbashfileencrypt(std::ifstream &infile, std::ofstream &outfile)
+{
+    char byte;
+    unsigned char byte1;
+    while(infile.get(byte))
+    {
+        byte1 = (int(byte)+256) % 256; // give byte1 the value of byte for the actual operations
+        byte1 = 255-byte1; // atbash
+        byte = byte1; // give back to normal char
+        outfile.put(byte); // put in output file
+    }
 }
