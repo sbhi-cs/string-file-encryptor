@@ -183,7 +183,6 @@ int main(int argc, char* argv[])
         {
             std::cout << "What's the shift you want to decode? (will negative the shift) ";
         }
-        std::cin.ignore(1000, '\n');
         std::getline(std::cin, tempshiftinput); // get the shift
 
 
