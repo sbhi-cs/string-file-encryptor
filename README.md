@@ -62,14 +62,14 @@
     * Another note for the program: non alphabetic characters (including spaces) don't work here, its just a bunch of lowercase letters that will be outputted when decrypting
 
 ## How to run this program?
-1. Download the program for your OS at the release link: (insert link here)
+1. Download the program for your OS at the release link: <https://github.com/sbhi-cs/string-file-encryptor/releases/tag/V1.0>
     * When downloading, save it in a folder or area you will remember!!
 2. Open your computers terminal window, and navigate to the folder where you saved the program
     * This can most simply be done by finding the folder the program is saved in, right clicking on it, and selecting the "open in terminal" option (not sure if this is how it works on linux though)
     * You can also open bash or powershell and navigate there using the "cd" command
 3. In the terminal window, run the program **WITH** the 3 CLI arguments
-    * Windows: ./encryptorwindows.exe -e -s -c (change arguments to whatever you need it to be)
-    * Linux: ./encryptorlinux -e -s -c (change arguments to whatever you need it to be)
+    * Windows: ./encryptor-windows.exe -e -s -c (change arguments to whatever you need it to be)
+    * Linux: ./encryptor-linux -e -s -c (change arguments to whatever you need it to be)
 ### BOOM! You can now encrypt whatever you want with these 3 ciphers!!
 
 ## Why did I make this?
