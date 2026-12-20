@@ -37,6 +37,7 @@ int main(int argc, char* argv[])
     bool caesarmode = false;
     bool vigeneremode = false;
     bool atbashmode = false;
+    bool a1z26mode = false;
 
     // WHAT TO DO:
     // IMPLEMENT CAESAR CIPHER FOR STRINGS, THEN IMPLEMENT FOR FILE
@@ -98,6 +99,10 @@ int main(int argc, char* argv[])
     {
         atbashmode = true;
     }
+    else if(strcmp(argv[3], "-a1") == 0)
+    {
+        a1z26mode = true;
+    }
     else
     {
         std::cout << "not a proper input for a cipher or maybe i just havent added yet\n";
@@ -109,6 +114,11 @@ int main(int argc, char* argv[])
     {
         std::cout << "What's the text you want to encrypt/decrypt? ";
         std::getline(std::cin, inputstr); // get the string to encrypt or decrypt
+        if(inputstr.length() == 0)
+        {
+            std::cout << "You must input something";
+            return 6;
+        }
     }
     else if(filemode)
     {
@@ -287,7 +297,94 @@ int main(int argc, char* argv[])
         }
     }
 
-    if(filemode)
+    else if(a1z26mode)
+    {
+        if(stringmode)
+        {
+            if(encryptmode)
+            {
+                bool iterated = false;
+                for(int i = 0; i < inputstr.length(); i++)
+                {
+
+
+                    if(!isalpha(inputstr[i]))
+                    {
+                        continue;
+                    }
+
+                    if(iterated)
+                    {
+                        std::cout << "-"; // hyphen represents a new char
+                    }
+                    iterated = true;
+
+                    if(isupper(inputstr[i]))
+                    {
+                        inputstr[i] -= 'A';
+                    }
+                    else if(islower(inputstr[i]))
+                    {
+                        inputstr[i] -= 'a';
+                    }
+                    inputstr[i]++; // so it becomes a1z26 and not a0z25 (off by 1)
+
+                    std::cout << int(inputstr[i]);
+                }
+                std::cout << "\n"; // to keep it clean
+            }
+            else if(decryptmode)
+            {
+                std::string outputstr;
+                int charval = 0;
+                for(int i = 0; i < inputstr.length() + 1; i++)
+                {
+                    bool hyphen = false;
+
+                    if(i == inputstr.length())
+                    {
+                        outputstr.push_back(char(charval + 'a' - 1));
+                        break;
+                    }
+
+                    if(!isdigit(inputstr[i]))
+                    {
+                        if(inputstr[i] == '-')
+                        {
+                            hyphen = true;
+                        }
+                        else
+                        {
+                            std::cout << "Unfortunately the A1Z26 Cipher Decryptor doesn't support characters that aren't digits or hyphens. Sorry :)";
+                            return 5;
+                        }
+                    }
+
+                    if(hyphen)
+                    {
+                        outputstr.push_back(char(charval + 'a' -1));
+                        charval = 0;
+                        continue;
+                    }
+
+                    charval *= 10;
+                    charval += (inputstr[i] - '0');
+                    if(charval < 1 || charval > 26)
+                    {
+                        std::cout << "Inputted number must be from 1-26";
+                        return 5;
+                    }
+                }
+                std::cout << outputstr << "\n";
+            }
+        }
+        else if(filemode)
+        {
+            std::cout << "A1Z26 File Encryption has not been added yet. Sorry :)\n";
+        }
+    }
+
+    if(filemode && !a1z26mode) // since a1z26 mode doesnt have a proper thing yet
     {
         if(encryptmode)
         {
@@ -299,9 +396,6 @@ int main(int argc, char* argv[])
         }
     }
 
-    std::string notuseful;
-    std::cout << "Submit anything to end program: ";
-    std::cin >> notuseful;
     return 0;
     // RETURN CODES: 0 IS PROGRAM WENT THROUGH PROPERLY, 1 IS NOT RIGHT AMOUNT OF CLI ARGS, 2 IS IMPROPER CLI ARG (NOT A VALID ARG)
     // 3 IS CAESARSHIFT PARSING ERROR

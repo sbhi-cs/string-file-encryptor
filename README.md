@@ -11,10 +11,11 @@
         * Inputting "-s" puts the program on **string** mode
         * Inputting "-f" puts the program on **file** mode
         * Anything else isn't valid
-    * CLI Argument 3 chooses which cipher to use (3 ciphers implemented so far):
+    * CLI Argument 3 chooses which cipher to use (4 ciphers implemented so far):
         * Inputting "-c" makes the program use the Caesar Cipher
         * Inputing "-v" makes the program use the Vigenere Cipher
         * Inputting "-at" makes the program use the Atbash Cipher
+        * Inputting "-a1" makes the program use the A1Z26 Cipher
         * So far there aren't any other ciphers implemented, so any other input is invalid
 * For example: running the program as "./encryptor -e -f -v" means the program will **encrypt** (-e), a **file** (-f) with the **vigenere cipher** (-v)
 ### THIS ALSO MEANS YOU MUST RUN THIS FROM THE TERMINAL, **NOT** AS AN EXECUTABLE YOU CAN DOUBLE CLICK IN FILE EXPLORER
@@ -46,11 +47,18 @@
     * So 'z' shifted by 1 would go back to 'a'
     * As for files, it works the exact same but with the limit being byte value 255 instead of 'z' (25)
     * This cipher is much more difficult to brute force, but it's still possible to crack
-* And finally the Atbash Cipher:
+* Now the Atbash Cipher:
     * This cipher simply "mirrors" the letter that's inputted
     * For example: a would become z, b->y, c->x, d->w, etc..
     * It's a really simple cipher, and encryption and decryption does the same thing (so the first argument is basically redundant here)
     * It's also quite weak, and very easy to crack
+* And finally the A1Z26 Cipher:
+    * This cipher is probably the simplest (and worst) of them all
+    * It converts each character to a value from 1-26, where a=1, z=26, and everything else is in between
+    * Characters are separated with a hyphen (in this program)
+    * For example: "abcde" would be encoded as "1-2-3-4-5"
+    * This cipher doesn't really work that well and can be spotted very easily, I just added it for fun :D
+    * Note for the program: This cipher doesn't work as a file encryptor (for obvious reasons)
 
 ## How to run this program?
 1. Download the program for your OS at the release link: (insert link here)
