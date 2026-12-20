@@ -9,6 +9,7 @@ int parsecaesarshift(std::string);
 std::string caesarstringencrypt(std::string inputstr, int caesarshift);
 void caesarfileencrypt(std::ifstream &infile, std::ofstream &outfile, int caesarshift);
 std::string vigenerestringencrypt(std::string inputstr, std::string vigenerekey, bool encryptmode, bool decryptmode);
+void vigenerefileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string vigenerekey, bool encryptmode, bool decryptmode);
 
 int main(int argc, char* argv[])
 {
@@ -243,18 +244,35 @@ int main(int argc, char* argv[])
         
         if(stringmode)
         {
-            inputstr = vigenerestringencrypt(inputstr, vigenerekey, encryptmode, decryptmode);
+            std::string outputstr = vigenerestringencrypt(inputstr, vigenerekey, encryptmode, decryptmode);
+            std::cout << outputstr << "\n";
+        }
 
-            std::cout << inputstr << "\n";
-            // TOMORROW PLS CLEAN UP THE CODE
-            // THESE IF STATEMENTS LOOK SO HORRIBLE AND THERES DEFFO A BETTER WAY OR ATLEAST JST ABSTRACT FOR IT TO LOOK BETTER
-            // ALSO AFTER THAT ADD VIGENERE FOR FILES
+        else if(filemode)
+        {
+            vigenerefileencrypt(infile, outfile, vigenerekey, encryptmode, decryptmode);
         }
     }
 
+    if(filemode)
+    {
+        if(encryptmode)
+        {
+            std::cout << "File Encrypted\n";
+        }
+        else if(decryptmode)
+        {
+            std::cout << "File Decrypted\n";
+        }
+    }
+
+    
+    std::cout << "Submit anything to end program";
     return 0;
     // RETURN CODES: 0 IS PROGRAM WENT THROUGH PROPERLY, 1 IS NOT RIGHT AMOUNT OF CLI ARGS, 2 IS IMPROPER CLI ARG (NOT A VALID ARG)
     // 3 IS CAESARSHIFT PARSING ERROR
+
+    // NOTE FOR README: UTF-8 IS NON-COMPATIBLE
 }
 
 int parsecaesarshift(std::string tempshiftinput)
@@ -330,7 +348,7 @@ std::string caesarstringencrypt(std::string inputstr, int caesarshift)
 void caesarfileencrypt(std::ifstream &infile, std::ofstream &outfile, int caesarshift)
 {
     caesarshift %= 256;
-        char byte;
+    char byte;
         while(infile.get(byte))
         {
             byte = ((byte + 256 + caesarshift) % 256) - 256;
@@ -356,11 +374,14 @@ std::string vigenerestringencrypt(std::string inputstr, std::string vigenerekey,
                 upper = false;
             }
 
+            // only encrypt if its an alphabetic value, no symbols or numbers
             else if(!std::isalpha(inputstr[i]))
             {
                 continue;
             }
-             if(encryptmode)
+
+            // encryption function (add if encrypting, minus if decrypting)
+            if(encryptmode)
             {
                 inputstr[i] += (toupper(vigenerekey[keyindex]) - 'A');
             }
@@ -368,6 +389,7 @@ std::string vigenerestringencrypt(std::string inputstr, std::string vigenerekey,
             {
                 inputstr[i] -= (toupper(vigenerekey[keyindex]) - 'A');
             }
+
             // part below for text wrapping
             if(inputstr[i] < 0)
             {
@@ -378,17 +400,52 @@ std::string vigenerestringencrypt(std::string inputstr, std::string vigenerekey,
                 inputstr[i] -= 26;
             }
 
-            inputstr[i] += 'A';
+            inputstr[i] += 'A'; //  bring it back to letter value (capital)
 
             if(!upper)
             {
+                // if its not a capital then make it lowercase (+32 makes it lowercase)
                 inputstr[i] += 32;
             }
-            keyindex += 1;
+            
+            // cycle through the keyword, and reset it if its more than the length of the keyword
+            keyindex++;
             if(keyindex >= vigenerekey.length())
             {
                 keyindex = 0;
             }
         }
     return inputstr;
+}
+
+void vigenerefileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string vigenerekey, bool encryptmode, bool decryptmode)
+{
+    int keyindex = 0;
+    char byte;
+    unsigned char byte1;
+
+            while(infile.get(byte))
+            {
+                byte1 = byte;
+
+                if(encryptmode)
+                {
+                    byte1 = (byte+vigenerekey[keyindex]) % 256;
+                }
+                else if(decryptmode)
+                {
+                    byte1 = ((byte - vigenerekey[keyindex])+256) % 256;
+                }
+
+                byte = byte1;
+                
+                outfile.put(byte);
+
+                keyindex++;
+                if(keyindex >= vigenerekey.length())
+                {
+                    keyindex = 0;
+                }
+                // abstract when come back
+            }
 }
