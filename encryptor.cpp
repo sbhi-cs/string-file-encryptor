@@ -5,15 +5,30 @@
 #include <cctype>
 #include <cstdint>
 
+// PROTOTYPE DEFINITIONS:
+// CAESAR CIPHER PROTOTYPES:
 int parsecaesarshift(std::string);
 std::string caesarstringencrypt(std::string inputstr, int caesarshift);
 void caesarfileencrypt(std::ifstream &infile, std::ofstream &outfile, int caesarshift);
+
+// VIGENERE CIPHER PROTOTYPES:
 std::string vigenerestringencrypt(std::string inputstr, std::string vigenerekey, bool encryptmode, bool decryptmode);
 void vigenerefileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string vigenerekey, bool encryptmode, bool decryptmode);
+
+// ATBASH CIPHER PROTOTYPES
 std::string atbashstringencrypt(std::string inputstr);
 void atbashfileencrypt(std::ifstream &infile, std::ofstream &outfile);
+
+// A1Z26 CIPHER PROTOTYPES
 void a1z26stringencrypt(std::string inputstr);
 void a1z26stringdecrypt(std::string inputstr);
+
+// XOR CIPHER PROTOTYPES
+void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string xorkey);
+// END OF FUNCTION PROTOTYPES
+
+
+// START OF MAIN FUNCTION
 
 int main(int argc, char* argv[])
 {
@@ -109,8 +124,6 @@ int main(int argc, char* argv[])
     else if(strcmp(argv[3], "-x") == 0)
     {
         xormode = true;
-        std::cout << "You have chosen the XOR cipher!!!\n";
-        return 0;
     }
     else
     {
@@ -305,6 +318,7 @@ int main(int argc, char* argv[])
         }
     }
 
+    // A1Z26 FILE ENCRYPTION/DECRYPTION NO FILES
     else if(a1z26mode)
     {
         if(stringmode)
@@ -323,6 +337,34 @@ int main(int argc, char* argv[])
             std::cout << "A1Z26 File Encryption has not been added yet. Sorry :)\n";
         }
     }
+
+    // XOR ENCRYPTION/DECRYPTION
+    if(xormode)
+    {
+        std::string xorkey;
+
+        std::cin.ignore(1000, '\n'); // just in case theres a trailing newline
+        std::cout << "What's the XOR key? ";
+        std::getline(std::cin, xorkey);
+        // this works for string and file since it dosent have to be strictly alphabetical :D
+
+        if(xorkey.length() < 1)
+        {
+            std::cout << "You must actually input something for the key, don't keep it empty.\n";
+            return 6;
+        }
+
+        if(stringmode)
+        {
+            std::cout << "will write this later first im doing file";
+            return 7;
+        }
+        else if(filemode)
+        {
+            xorfileencrypt(infile, outfile, xorkey);
+        }
+    }
+
 
     if(filemode && !a1z26mode) // since a1z26 mode doesnt have a proper thing yet
     {
@@ -564,78 +606,96 @@ void atbashfileencrypt(std::ifstream &infile, std::ofstream &outfile)
 
 void a1z26stringencrypt(std::string inputstr)
 {
-                    bool iterated = false;
-                for(int i = 0; i < inputstr.length(); i++)
-                {
+    bool iterated = false;
+    for(int i = 0; i < inputstr.length(); i++)
+    {   
+        if(!isalpha(inputstr[i]))
+        {
+            continue;
+        }
 
+        if(iterated)
+        {
+            std::cout << "-"; // hyphen represents a new char
+        }
+        iterated = true;
 
-                    if(!isalpha(inputstr[i]))
-                    {
-                        continue;
-                    }
+        if(isupper(inputstr[i]))
+        {
+            inputstr[i] -= 'A';
+        }
+        else if(islower(inputstr[i]))
+        {
+            inputstr[i] -= 'a';
+        }
 
-                    if(iterated)
-                    {
-                        std::cout << "-"; // hyphen represents a new char
-                    }
-                    iterated = true;
-
-                    if(isupper(inputstr[i]))
-                    {
-                        inputstr[i] -= 'A';
-                    }
-                    else if(islower(inputstr[i]))
-                    {
-                        inputstr[i] -= 'a';
-                    }
-                    inputstr[i]++; // so it becomes a1z26 and not a0z25 (off by 1)
-
-                    std::cout << int(inputstr[i]);
-                }
-                std::cout << "\n"; // to keep it clean
+        inputstr[i]++; // so it becomes a1z26 and not a0z25 (off by 1)
+        std::cout << int(inputstr[i]);
+    }
+    std::cout << "\n"; // to keep it clean
 }
 
 void a1z26stringdecrypt(std::string inputstr)
 {
-                std::string outputstr;
-                int charval = 0;
-                for(int i = 0; i < inputstr.length() + 1; i++)
-                {
-                    bool hyphen = false;
+    std::string outputstr;
+    int charval = 0;
+    for(int i = 0; i < inputstr.length() + 1; i++)
+    {
+        bool hyphen = false;
+    
+        if(i == inputstr.length())
+        {
+            outputstr.push_back(char(charval + 'a' - 1));
+            break;
+        }
 
-                    if(i == inputstr.length())
-                    {
-                        outputstr.push_back(char(charval + 'a' - 1));
-                        break;
-                    }
+        if(!isdigit(inputstr[i]))
+        {
+            if(inputstr[i] == '-')
+            {
+                hyphen = true;
+            }
+            else
+            {
+                std::cout << "Unfortunately the A1Z26 Cipher Decryptor doesn't support characters that aren't digits or hyphens. Sorry :)" << std::endl;
+                std::exit(1);
+            }
+        }
 
-                    if(!isdigit(inputstr[i]))
-                    {
-                        if(inputstr[i] == '-')
-                        {
-                            hyphen = true;
-                        }
-                        else
-                        {
-                            std::cout << "Unfortunately the A1Z26 Cipher Decryptor doesn't support characters that aren't digits or hyphens. Sorry :)" << std::endl;
-                            std::exit(1);
-                        }
-                    }
+        if(hyphen)
+        {
+            outputstr.push_back(char(charval + 'a' -1));
+            charval = 0;
+            continue;
+        }
 
-                    if(hyphen)
-                    {
-                        outputstr.push_back(char(charval + 'a' -1));
-                        charval = 0;
-                        continue;
-                    }
+        charval *= 10;
+        charval += (inputstr[i] - '0');
+        if(charval < 1 || charval > 26)
+        {
+            std::cout << "Inputted number must be from 1-26" << std::endl;
+            std::exit(1);
+        }
+    }
+    std::cout << outputstr << "\n";
+}
 
-                    charval *= 10;
-                    charval += (inputstr[i] - '0');
-                    if(charval < 1 || charval > 26)
-                    {
-                        std::cout << "Inputted number must be from 1-26" << std::endl;
-                        std::exit(1);
-                    }
-                }
-                std::cout << outputstr << "\n";
+void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string xorkey)
+{
+    int keyindex = 0; // so it loops around the key like vigenere
+    char byte; // to get bytes
+    unsigned char byte1; // to actually work with the bytes and its value
+    while(infile.get(byte))
+    {
+        byte1 = byte; // transfer to unsigned char just incase (cuz negative values n stuff)
+        byte1 ^= xorkey[keyindex]; // actual xor operation for encryption
+        byte = byte1; // cast back to normal char
+        outfile.put(byte); // put char in the outfile
+
+        keyindex++; // increment keyindex so it goes to next char
+        if(keyindex >= xorkey.length())
+        {
+            keyindex = 0; // reset keyindex if it becomes longer than the length of xorkey
+        }
+    }
 }
