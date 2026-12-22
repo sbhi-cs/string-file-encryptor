@@ -12,6 +12,8 @@ std::string vigenerestringencrypt(std::string inputstr, std::string vigenerekey,
 void vigenerefileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string vigenerekey, bool encryptmode, bool decryptmode);
 std::string atbashstringencrypt(std::string inputstr);
 void atbashfileencrypt(std::ifstream &infile, std::ofstream &outfile);
+void a1z26stringencrypt(std::string inputstr);
+void a1z26stringdecrypt(std::string inputstr);
 
 int main(int argc, char* argv[])
 {
@@ -38,6 +40,7 @@ int main(int argc, char* argv[])
     bool vigeneremode = false;
     bool atbashmode = false;
     bool a1z26mode = false;
+    bool xormode = false;
 
     // WHAT TO DO:
     // IMPLEMENT CAESAR CIPHER FOR STRINGS, THEN IMPLEMENT FOR FILE
@@ -102,6 +105,12 @@ int main(int argc, char* argv[])
     else if(strcmp(argv[3], "-a1") == 0)
     {
         a1z26mode = true;
+    }
+    else if(strcmp(argv[3], "-x") == 0)
+    {
+        xormode = true;
+        std::cout << "You have chosen the XOR cipher!!!\n";
+        return 0;
     }
     else
     {
@@ -302,79 +311,11 @@ int main(int argc, char* argv[])
         {
             if(encryptmode)
             {
-                bool iterated = false;
-                for(int i = 0; i < inputstr.length(); i++)
-                {
-
-
-                    if(!isalpha(inputstr[i]))
-                    {
-                        continue;
-                    }
-
-                    if(iterated)
-                    {
-                        std::cout << "-"; // hyphen represents a new char
-                    }
-                    iterated = true;
-
-                    if(isupper(inputstr[i]))
-                    {
-                        inputstr[i] -= 'A';
-                    }
-                    else if(islower(inputstr[i]))
-                    {
-                        inputstr[i] -= 'a';
-                    }
-                    inputstr[i]++; // so it becomes a1z26 and not a0z25 (off by 1)
-
-                    std::cout << int(inputstr[i]);
-                }
-                std::cout << "\n"; // to keep it clean
+                a1z26stringencrypt(inputstr);
             }
             else if(decryptmode)
             {
-                std::string outputstr;
-                int charval = 0;
-                for(int i = 0; i < inputstr.length() + 1; i++)
-                {
-                    bool hyphen = false;
-
-                    if(i == inputstr.length())
-                    {
-                        outputstr.push_back(char(charval + 'a' - 1));
-                        break;
-                    }
-
-                    if(!isdigit(inputstr[i]))
-                    {
-                        if(inputstr[i] == '-')
-                        {
-                            hyphen = true;
-                        }
-                        else
-                        {
-                            std::cout << "Unfortunately the A1Z26 Cipher Decryptor doesn't support characters that aren't digits or hyphens. Sorry :)";
-                            return 5;
-                        }
-                    }
-
-                    if(hyphen)
-                    {
-                        outputstr.push_back(char(charval + 'a' -1));
-                        charval = 0;
-                        continue;
-                    }
-
-                    charval *= 10;
-                    charval += (inputstr[i] - '0');
-                    if(charval < 1 || charval > 26)
-                    {
-                        std::cout << "Inputted number must be from 1-26";
-                        return 5;
-                    }
-                }
-                std::cout << outputstr << "\n";
+                a1z26stringdecrypt(inputstr);
             }
         }
         else if(filemode)
@@ -619,4 +560,82 @@ void atbashfileencrypt(std::ifstream &infile, std::ofstream &outfile)
         byte = byte1; // give back to normal char
         outfile.put(byte); // put in output file
     }
+}
+
+void a1z26stringencrypt(std::string inputstr)
+{
+                    bool iterated = false;
+                for(int i = 0; i < inputstr.length(); i++)
+                {
+
+
+                    if(!isalpha(inputstr[i]))
+                    {
+                        continue;
+                    }
+
+                    if(iterated)
+                    {
+                        std::cout << "-"; // hyphen represents a new char
+                    }
+                    iterated = true;
+
+                    if(isupper(inputstr[i]))
+                    {
+                        inputstr[i] -= 'A';
+                    }
+                    else if(islower(inputstr[i]))
+                    {
+                        inputstr[i] -= 'a';
+                    }
+                    inputstr[i]++; // so it becomes a1z26 and not a0z25 (off by 1)
+
+                    std::cout << int(inputstr[i]);
+                }
+                std::cout << "\n"; // to keep it clean
+}
+
+void a1z26stringdecrypt(std::string inputstr)
+{
+                std::string outputstr;
+                int charval = 0;
+                for(int i = 0; i < inputstr.length() + 1; i++)
+                {
+                    bool hyphen = false;
+
+                    if(i == inputstr.length())
+                    {
+                        outputstr.push_back(char(charval + 'a' - 1));
+                        break;
+                    }
+
+                    if(!isdigit(inputstr[i]))
+                    {
+                        if(inputstr[i] == '-')
+                        {
+                            hyphen = true;
+                        }
+                        else
+                        {
+                            std::cout << "Unfortunately the A1Z26 Cipher Decryptor doesn't support characters that aren't digits or hyphens. Sorry :)" << std::endl;
+                            std::exit(1);
+                        }
+                    }
+
+                    if(hyphen)
+                    {
+                        outputstr.push_back(char(charval + 'a' -1));
+                        charval = 0;
+                        continue;
+                    }
+
+                    charval *= 10;
+                    charval += (inputstr[i] - '0');
+                    if(charval < 1 || charval > 26)
+                    {
+                        std::cout << "Inputted number must be from 1-26" << std::endl;
+                        std::exit(1);
+                    }
+                }
+                std::cout << outputstr << "\n";
 }
