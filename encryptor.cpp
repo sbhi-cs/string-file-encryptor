@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cstdint>
 #include <format>
+#include <vector>
 
 // PROTOTYPE DEFINITIONS:
 // CAESAR CIPHER PROTOTYPES:
@@ -25,7 +26,9 @@ void a1z26stringencrypt(std::string inputstr);
 void a1z26stringdecrypt(std::string inputstr);
 
 // XOR CIPHER PROTOTYPES
+std::string parsexorkey(std::string xorkey);
 void xorstringencrypt(std::string inputstr, std::string xorkey);
+void xorstringdecrypt(std::string inputstr);
 void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string xorkey);
 // END OF FUNCTION PROTOTYPES
 
@@ -344,15 +347,9 @@ int main(int argc, char* argv[])
     if(xormode)
     {
         std::string xorkey;
-
-        std::cout << "What's the XOR key? ";
-        std::getline(std::cin, xorkey);
-        // this works for string and file since it dosent have to be strictly alphabetical :D
-
-        if(xorkey.length() < 1)
+        if(stringmode && !decryptmode)
         {
-            std::cout << "You must actually input something for the key, don't keep it empty.\n";
-            return 6;
+            xorkey = parsexorkey(xorkey);
         }
 
         if(stringmode)
@@ -363,37 +360,7 @@ int main(int argc, char* argv[])
             }
             else if(decryptmode)
             {
-                for(int i = 0; i < inputstr.length(); i+=5)
-                {
-                    int hexdec = 0;
-                    if(inputstr[i] == '0' && std::tolower(inputstr[i+1]) == 'x' && std::isxdigit(inputstr[i+2]) && std::isxdigit(inputstr[i+3]) && (inputstr[i+4] == ' ' || i+4 <= inputstr.length()))
-                    {
-                        // checks exactly if its proper syntax for the inputs for hex
-                        
-                        for(int j = 0; j < 2; j++) // we have the this to loop twice, once for the 10s of hex and once for the 2s
-                        {
-                            if(std::isdigit(inputstr[i+2+j]))
-                            {
-                                hexdec *= 16; // mult by 16 since we converting from hex
-                                hexdec += (inputstr[i+2+j] - '0');
-                            }
-                            else
-                            {
-                                hexdec *= 16;
-                                hexdec += (tolower(inputstr[i+2+j]) - 'a' + 10); // turns into hex value from alphabet
-                            }
-                        }
-                        std::cout << hexdec << "\n";
-                    }
-                    else
-                    {
-                        std::cout << "Decryption of XOR cipher must be in a hex format starting with '0x', and each separated with a space \n";
-                        std::cout << "For example: '0x00 0x52 0x1a'\n";
-                        return 7;
-                    }
-                    // add 4 or 5 (i dont remember) to go to next hex group thingy
-                }
-                return 0;
+                xorstringdecrypt(inputstr);
             }
         }
         else if(filemode)
@@ -717,6 +684,22 @@ void a1z26stringdecrypt(std::string inputstr)
     std::cout << outputstr << "\n";
 }
 
+std::string parsexorkey(std::string xorkey)
+{
+    std::cout << "What's the XOR key? ";
+    std::getline(std::cin, xorkey);
+    // this works for string and file since it dosent have to be strictly alphabetical :D
+        
+
+    if(xorkey.length() < 1)
+    {
+        std::cout << "You must actually input something for the key, don't keep it empty.\n";
+        std::exit(1);
+    }
+
+    return xorkey;
+}
+
 void xorstringencrypt(std::string inputstr, std::string xorkey)
 {
     int keyindex = 0; // to loop over the xorkey
@@ -726,7 +709,65 @@ void xorstringencrypt(std::string inputstr, std::string xorkey)
     {
         byte = inputstr[i] ^ xorkey[keyindex]; // does the xor encryption
         std::cout << std::format("{:#04x}", byte) << " "; // prints out the encrypted char AS A HEX VALUE not as the actual char since that would be weird
+    
+        keyindex++;
+        if(keyindex >= xorkey.length())
+        {
+            keyindex = 0;
+        }
     }
+}
+
+void xorstringdecrypt(std::string inputstr)
+{
+    std::string xorkey;
+    std::vector<int> hexvalues;
+    for(int i = 0; i < inputstr.length(); i+=5)
+    {
+        int hexdec = 0;
+        if(inputstr[i] == '0' && std::tolower(inputstr[i+1]) == 'x' && std::isxdigit(inputstr[i+2]) && std::isxdigit(inputstr[i+3]) && (inputstr[i+4] == ' ' || i+4 <= inputstr.length()))
+        {
+            // checks exactly if its proper syntax for the inputs for hex
+                        
+            for(int j = 0; j < 2; j++) // we have the this to loop twice, once for the 10s of hex and once for the 2s
+            {
+                if(std::isdigit(inputstr[i+2+j]))
+                {
+                    hexdec *= 16; // mult by 16 since we converting from hex
+                    hexdec += (inputstr[i+2+j] - '0');
+                }
+                else
+                {
+                    hexdec *= 16;
+                    hexdec += (tolower(inputstr[i+2+j]) - 'a' + 10); // turns into hex value from alphabet
+                }
+            }
+            hexvalues.push_back(hexdec);
+        }
+        else
+        {
+            std::cout << "Decryption of XOR cipher must be in a hex format starting with '0x', and each separated with a space \n";
+            std::cout << "Digits must also be 2 digits, so unfortunately no inputs like '0x3\n";
+            std::cout << "For example: '0x00 0x52 0x1a' would all be valid\n";
+            std::cout << "Program Terminating: Please run the program again with proper syntax\n";
+            std::exit(1);
+        }
+        // add 4 or 5 (i dont remember) to go to next hex group thingy
+    }
+    xorkey = parsexorkey(xorkey);
+    int keyindex = 0;
+    for(size_t i = 0; i < hexvalues.size(); i++)
+    {
+        hexvalues[i] ^= xorkey[keyindex];
+        std::cout << char(hexvalues[i]);
+                    
+        keyindex++;
+        if(keyindex >= xorkey.length())
+        {
+            keyindex = 0;
+        }
+    }
+    std::cout << "\n";
 }
 
 void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string xorkey)
