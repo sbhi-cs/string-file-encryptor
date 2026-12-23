@@ -339,7 +339,7 @@ int main(int argc, char* argv[])
         }
         else if(filemode)
         {
-            std::cout << "A1Z26 File Encryption has not been added yet. Sorry :)\n";
+            std::cout << "A1Z26 File Encryption isn't supported. Sorry :)\n";
         }
     }
 
