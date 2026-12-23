@@ -817,71 +817,72 @@ void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string x
 
 void base64stringencrypt(std::string inputstr)
 {
-            uint32_t buffer = 0;
-            unsigned char byte = 0;
-            char outputval = 0;
-            int excesscount = 0;
-            for(int i = 0; i < inputstr.length(); i+=3)
+    uint32_t buffer = 0;
+    unsigned char byte = 0;
+    char outputval = 0;
+    int excesscount = 0;
+    for(int i = 0; i < inputstr.length(); i+=3)
+    {
+        for(int j = 0; j < 3; j++)
+        {
+            buffer <<= 8; // shift buffer by 8 to make space for the next 8 guys
+            if(i+j >= inputstr.length()) // in case it tries to read a character that doesnt exist
             {
-                for(int j = 0; j < 3; j++)
-                {
-                    buffer <<= 8;
-                    if(i+j >= inputstr.length())
-                    {
-                        excesscount++;
-                        byte = 0;
-                    }
-                    else
-                    {
-                        byte = inputstr[i+j];
-                    }
-                    buffer += byte;
-                }
-
-                buffer <<= 8; // to get everything at the left
-
-                for(int j = 0; j < 4; j++)
-                {
-                    if((excesscount == 2 && j == 2) || (excesscount == 1 && j == 3))
-                    {
-                        break;
-                    }
-                    outputval = (buffer >> 26); // this gets the remaining 6 bits which is all we need for base64 conversion
-                    if(outputval >= 0 && outputval <= 25)
-                    {
-                        outputval += 'A';
-                    }
-                    else if(outputval >= 26 && outputval <= 51)
-                    {
-                        outputval -= 26;
-                        outputval += 'a';
-                    }
-                    else if(outputval >= 52 && outputval <= 61)
-                    {
-                        outputval -= 52;
-                        outputval += '0';
-                    }
-                    else if(outputval == 62)
-                    {
-                        outputval = '+';
-                    }
-                    else if(outputval == 63)
-                    {
-                        outputval = '/';
-                    }
-
-                    std::cout << outputval;
-                    buffer <<= 6;
-                    // bug where sometimes 'A' is appended at the end
-                }
+                excesscount++; // will be used in base64 conversion
+                byte = 0;
             }
-            if(excesscount == 2)
+            else
             {
-                std::cout << "==";
+                byte = inputstr[i+j]; // cast the current char into the unsigned char
             }
-            else if(excesscount == 1)
+            buffer += byte; // add unsigned char to buffer
+        }
+
+        buffer <<= 8; // to get everything at the left
+
+        for(int j = 0; j < 4; j++)
+        {
+            if((excesscount == 2 && j == 2) || (excesscount == 1 && j == 3)) // end program if its trying to print excess characters
             {
-                std::cout << "=";
+                break;
             }
-            std::cout << "\n";
+            outputval = (buffer >> 26); // this gets the remaining 6 bits which is all we need for base64 conversion
+            if(outputval >= 0 && outputval <= 25) // for uppercase characters (base64 0-25)
+            {
+                outputval += 'A';
+            }
+            else if(outputval >= 26 && outputval <= 51) // for lowercase characters (base64 26-51)
+            {
+                outputval -= 26;
+                outputval += 'a';
+            }
+            else if(outputval >= 52 && outputval <= 61) // for digits (base64 52-61)
+            {
+                outputval -= 52;
+                outputval += '0';
+            }
+            else if(outputval == 62) // for plus sign (base64 62)
+            {
+                outputval = '+';
+            }
+            else if(outputval == 63) // for slash (base64 63)
+            {
+                outputval = '/';
+            }
+
+            std::cout << outputval; // output base64 value
+            buffer <<= 6; // to get the next 6 bytes to convert to base64 (pushes next 6 to the end)
+        }
+    }
+
+    // output number of equal signs based on how many excess characters there are (original divisible by 3 or no)
+    if(excesscount == 2) // 2 excess characters
+    {
+        std::cout << "==";
+    }
+    else if(excesscount == 1) // 1 excess character
+    {
+        std::cout << "=";
+    }
+    std::cout << "\n";
 }
