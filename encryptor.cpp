@@ -4,6 +4,7 @@
 #include <cstring>
 #include <cctype>
 #include <cstdint>
+#include <format>
 
 // PROTOTYPE DEFINITIONS:
 // CAESAR CIPHER PROTOTYPES:
@@ -24,6 +25,7 @@ void a1z26stringencrypt(std::string inputstr);
 void a1z26stringdecrypt(std::string inputstr);
 
 // XOR CIPHER PROTOTYPES
+void xorstringencrypt(std::string inputstr, std::string xorkey);
 void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string xorkey);
 // END OF FUNCTION PROTOTYPES
 
@@ -343,7 +345,6 @@ int main(int argc, char* argv[])
     {
         std::string xorkey;
 
-        std::cin.ignore(1000, '\n'); // just in case theres a trailing newline
         std::cout << "What's the XOR key? ";
         std::getline(std::cin, xorkey);
         // this works for string and file since it dosent have to be strictly alphabetical :D
@@ -356,8 +357,44 @@ int main(int argc, char* argv[])
 
         if(stringmode)
         {
-            std::cout << "will write this later first im doing file";
-            return 7;
+            if(encryptmode)
+            {
+                xorstringencrypt(inputstr, xorkey);
+            }
+            else if(decryptmode)
+            {
+                for(int i = 0; i < inputstr.length(); i+=5)
+                {
+                    int hexdec = 0;
+                    if(inputstr[i] == '0' && std::tolower(inputstr[i+1]) == 'x' && std::isxdigit(inputstr[i+2]) && std::isxdigit(inputstr[i+3]) && (inputstr[i+4] == ' ' || i+4 <= inputstr.length()))
+                    {
+                        // checks exactly if its proper syntax for the inputs for hex
+                        
+                        for(int j = 0; j < 2; j++) // we have the this to loop twice, once for the 10s of hex and once for the 2s
+                        {
+                            if(std::isdigit(inputstr[i+2+j]))
+                            {
+                                hexdec *= 16; // mult by 16 since we converting from hex
+                                hexdec += (inputstr[i+2+j] - '0');
+                            }
+                            else
+                            {
+                                hexdec *= 16;
+                                hexdec += (tolower(inputstr[i+2+j]) - 'a' + 10); // turns into hex value from alphabet
+                            }
+                        }
+                        std::cout << hexdec << "\n";
+                    }
+                    else
+                    {
+                        std::cout << "Decryption of XOR cipher must be in a hex format starting with '0x', and each separated with a space \n";
+                        std::cout << "For example: '0x00 0x52 0x1a'\n";
+                        return 7;
+                    }
+                    // add 4 or 5 (i dont remember) to go to next hex group thingy
+                }
+                return 0;
+            }
         }
         else if(filemode)
         {
@@ -678,6 +715,18 @@ void a1z26stringdecrypt(std::string inputstr)
         }
     }
     std::cout << outputstr << "\n";
+}
+
+void xorstringencrypt(std::string inputstr, std::string xorkey)
+{
+    int keyindex = 0; // to loop over the xorkey
+    unsigned char byte; // to store the current char
+
+    for(int i = 0; i < inputstr.length(); i++) // loops over all chars in the input string
+    {
+        byte = inputstr[i] ^ xorkey[keyindex]; // does the xor encryption
+        std::cout << std::format("{:#04x}", byte) << " "; // prints out the encrypted char AS A HEX VALUE not as the actual char since that would be weird
+    }
 }
 
 void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string xorkey)
