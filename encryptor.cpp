@@ -30,6 +30,9 @@ std::string parsexorkey(std::string xorkey);
 void xorstringencrypt(std::string inputstr, std::string xorkey);
 void xorstringdecrypt(std::string inputstr);
 void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string xorkey);
+
+// BASE64 CIPHER PROTOTYPES
+void base64stringencrypt(std::string inputstr);
 // END OF FUNCTION PROTOTYPES
 
 
@@ -61,11 +64,8 @@ int main(int argc, char* argv[])
     bool atbashmode = false;
     bool a1z26mode = false;
     bool xormode = false;
+    bool base64mode = false;
 
-    // WHAT TO DO:
-    // IMPLEMENT CAESAR CIPHER FOR STRINGS, THEN IMPLEMENT FOR FILE
-    // MAYBE AFTER IMPLEMENT XOR BECAUSE I THINK THATS SOMETHING RIGHT?
-    // ADD MORE AND MORE CIPHERS UNTIL REACH 10 HOURS
     if(argc != 4)
     { 
         // this is for the proper 3 command line argument stuffs
@@ -129,6 +129,10 @@ int main(int argc, char* argv[])
     else if(strcmp(argv[3], "-x") == 0)
     {
         xormode = true;
+    }
+    else if(strcmp(argv[3], "-b64") == 0)
+    {
+        base64mode = true;
     }
     else
     {
@@ -344,7 +348,7 @@ int main(int argc, char* argv[])
     }
 
     // XOR ENCRYPTION/DECRYPTION
-    if(xormode)
+    else if(xormode)
     {
         std::string xorkey;
         if(stringmode && !decryptmode)
@@ -369,6 +373,27 @@ int main(int argc, char* argv[])
         }
     }
 
+    else if(base64mode)
+    {
+        if(stringmode)
+        {
+            if(encryptmode)
+            {
+                base64stringencrypt(inputstr);
+            }
+            else if(decryptmode)
+            {
+                std::cout << "Decrypt mode will be added soon";
+                return 0;
+                // ADD DECRYPTMODE NEXT FOR STRINGS IN BASE64
+            }
+        }
+        else if(filemode)
+        {
+            std::cout << "File mode hasnt been added yet\n";
+            return 0;
+        }
+    }
 
     if(filemode && !a1z26mode) // since a1z26 mode doesnt have a proper thing yet
     {
@@ -788,4 +813,75 @@ void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string x
             keyindex = 0; // reset keyindex if it becomes longer than the length of xorkey
         }
     }
+}
+
+void base64stringencrypt(std::string inputstr)
+{
+            uint32_t buffer = 0;
+            unsigned char byte = 0;
+            char outputval = 0;
+            int excesscount = 0;
+            for(int i = 0; i < inputstr.length(); i+=3)
+            {
+                for(int j = 0; j < 3; j++)
+                {
+                    buffer <<= 8;
+                    if(i+j >= inputstr.length())
+                    {
+                        excesscount++;
+                        byte = 0;
+                    }
+                    else
+                    {
+                        byte = inputstr[i+j];
+                    }
+                    buffer += byte;
+                }
+
+                buffer <<= 8; // to get everything at the left
+
+                for(int j = 0; j < 4; j++)
+                {
+                    if((excesscount == 2 && j == 2) || (excesscount == 1 && j == 3))
+                    {
+                        break;
+                    }
+                    outputval = (buffer >> 26); // this gets the remaining 6 bits which is all we need for base64 conversion
+                    if(outputval >= 0 && outputval <= 25)
+                    {
+                        outputval += 'A';
+                    }
+                    else if(outputval >= 26 && outputval <= 51)
+                    {
+                        outputval -= 26;
+                        outputval += 'a';
+                    }
+                    else if(outputval >= 52 && outputval <= 61)
+                    {
+                        outputval -= 52;
+                        outputval += '0';
+                    }
+                    else if(outputval == 62)
+                    {
+                        outputval = '+';
+                    }
+                    else if(outputval == 63)
+                    {
+                        outputval = '/';
+                    }
+
+                    std::cout << outputval;
+                    buffer <<= 6;
+                    // bug where sometimes 'A' is appended at the end
+                }
+            }
+            if(excesscount == 2)
+            {
+                std::cout << "==";
+            }
+            else if(excesscount == 1)
+            {
+                std::cout << "=";
+            }
+            std::cout << "\n";
 }
