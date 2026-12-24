@@ -33,6 +33,7 @@ void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string x
 
 // BASE64 CIPHER PROTOTYPES
 void base64stringencrypt(std::string inputstr);
+void base64stringdecrypt(std::string inputstr);
 // END OF FUNCTION PROTOTYPES
 
 
@@ -383,13 +384,12 @@ int main(int argc, char* argv[])
             }
             else if(decryptmode)
             {
-                std::cout << "Decrypt mode will be added soon";
-                return 0;
-                // ADD DECRYPTMODE NEXT FOR STRINGS IN BASE64
+                base64stringdecrypt(inputstr);
             }
         }
         else if(filemode)
         {
+            outfile.flush();
             std::cout << "File mode hasnt been added yet\n";
             return 0;
         }
@@ -885,4 +885,69 @@ void base64stringencrypt(std::string inputstr)
         std::cout << "=";
     }
     std::cout << "\n";
+}
+
+void base64stringdecrypt(std::string inputstr)
+{
+    uint32_t buffer = 0;
+    unsigned char byte = 0;
+    int excesscount = 0;
+    char outputval;
+    std::string outputstring = "";
+    for(int i = 0; i < inputstr.length(); i+=4)
+    {
+        for(int j = 0; j < 4; j++) // get (upto) 4 base64 chars
+        {
+            buffer <<= 6; // makes space for next 6 bits to take next base64
+
+            if(i+j >= inputstr.length() || inputstr[i+j] == '=') // incase theres no more inputs to read
+            {
+                excesscount++;
+                byte = 0;
+            }
+
+            // CONVERSION OF INPUT CHARACTER TO BASE64
+            else if(inputstr[i+j] >= 'A' && inputstr[i+j] <= 'Z') // incase of uppercase
+            {
+                byte = inputstr[i+j] - 'A';
+            }
+            else if(inputstr[i+j] >= 'a' && inputstr[i+j] <= 'z') // incase of lowercase
+            {
+                byte = inputstr[i+j] - 'a';
+                byte += 26;
+            }
+            else if(inputstr[i+j] >= '0' && inputstr[i+j] <= '9') // incase of digit
+            {
+                byte = inputstr[i+j] - '0';
+                byte += 52;
+            }
+            else if(inputstr[i+j] == '+' || inputstr[i+j] == '-') // the '-' is for url-safe base64
+            {
+                byte = 62;
+            }
+            else if(inputstr[i+j] == '/' || inputstr[i+j] == '_') // the '_' is for url-safe base64
+            {
+                byte = 63;
+            }
+            else
+            {
+                std::cout << "Your input must be a valid base64 encoded text\n";
+                std::exit(1);
+            }
+            buffer |= byte; // gets the bytes onto the buffer
+        }
+        buffer <<= 8; // to get bytes to the left side
+
+        for(int j = 0; j < 3; j++)
+        {
+            outputval = (buffer >> 24);
+            if((excesscount == 1 && j == 2) || (excesscount == 2 && j == 1))
+            {
+                break;
+            }
+            outputstring.push_back(char(outputval));
+            buffer <<= 8;
+        }
+    }
+    std::cout << outputstring << "\n";
 }
