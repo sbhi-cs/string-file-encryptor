@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <format>
 #include <vector>
+#include <cstdio>
 
 // PROTOTYPE DEFINITIONS:
 // CAESAR CIPHER PROTOTYPES:
@@ -34,6 +35,7 @@ void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string x
 // BASE64 CIPHER PROTOTYPES
 void base64stringencrypt(std::string inputstr);
 void base64stringdecrypt(std::string inputstr);
+void base64filencrypt(std::ifstream &infile, std::ofstream &outfile);
 // END OF FUNCTION PROTOTYPES
 
 
@@ -385,13 +387,12 @@ int main(int argc, char* argv[])
             else if(decryptmode)
             {
                 base64stringdecrypt(inputstr);
+                // TOMORROW: FIX EDGE CASES IN base64stringdecrypt(), AND DEVLOG, THEN WORK ON FILE ENCRYPTION AND DECRYPTION
             }
         }
         else if(filemode)
         {
-            outfile.flush();
-            std::cout << "File mode hasnt been added yet\n";
-            return 0;
+            base64filencrypt(infile, outfile);
         }
     }
 
@@ -950,4 +951,73 @@ void base64stringdecrypt(std::string inputstr)
         }
     }
     std::cout << outputstring << "\n";
+}
+
+void base64filencrypt(std::ifstream &infile, std::ofstream &outfile)
+{
+    while(infile.peek() != EOF) // while the next byte isnt the end of the file
+    {
+        char byte;
+        unsigned char byte1;
+        uint32_t buffer = 0;
+        int excessvalues = 0;
+        char outputval;
+        for(int i = 0; i < 3; i++) // read 3 bytes
+        {
+            if(infile.get(byte))
+            {
+                buffer <<= 8;
+                byte1 = byte;
+                buffer |= byte1; // pack byte (current input) into the uint32_t
+            }
+            else if(i == 1)
+            {
+                excessvalues = 2; // add two equal signs
+                break;
+            }
+            else if(i == 2)
+            {
+                excessvalues = 1; // add one equal sign
+                break;
+            }
+        }
+
+        buffer <<= (8 + (8*excessvalues));
+
+        for(int i = 0; i < 4; i++)
+        {
+            outputval = (buffer >> 26); // get the 6 bytes to read
+                    
+           if((excessvalues == 2 && i == 2) || (excessvalues == 1 && i == 3)) // incase there are any needed equal signs
+            {
+                outputval = '=';
+                excessvalues--;
+            }
+            else if(outputval >= 0 && outputval <= 25) // for uppercase characters (base64 0-25)
+            {
+                outputval += 'A';
+            }
+            else if(outputval >= 26 && outputval <= 51) // for lowercase characters (base64 26-51)
+            {
+                outputval -= 26;
+                outputval += 'a';
+            }
+            else if(outputval >= 52 && outputval <= 61) // for digits (base64 52-61)
+            {
+                outputval -= 52;
+                outputval += '0';
+            }
+            else if(outputval == 62) // for plus sign (base64 62)
+            {
+                outputval = '+';
+            }
+            else if(outputval == 63) // for slash (base64 63)
+            {
+                outputval = '/';
+            }
+
+            outfile.put(outputval);
+            buffer <<= 6;
+        }
+    }
 }
