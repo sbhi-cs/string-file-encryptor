@@ -447,13 +447,14 @@ int main(int argc, char* argv[])
             deck = shuffledeck(deck, rc4key);
 
             // SEGFAULT SOMEWHERE IN THE FOLLOWING CODE
+            // OK NEVERMIND IT WORKS NOW I JUST FORGOT A MOD 256 SOMEWHERE
             int i = 0;
             int otherval = 0;
             while(infile.get(byte))
             {   // im tryna write this myself based on logic ts painful as hell i do not understand this cipher
                 byte1 = byte; // make it an unsigned char
                 i = (i+1) % 256;
-                otherval += deck[i];
+                otherval = (deck[i] + otherval) % 256;
                 
                 // swap the values
                 int tempval = deck[i];
