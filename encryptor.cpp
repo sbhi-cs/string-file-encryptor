@@ -40,6 +40,9 @@ void base64filencrypt(std::ifstream &infile, std::ofstream &outfile);
 void base64filedecrypt(std::ifstream &infile, std::ofstream &outfile, std::string outputfile);
 // END OF FUNCTION PROTOTYPES
 
+// RC4 CIPHER PROTOTYPES
+std::array<unsigned char, 256> shuffledeck(std::array<unsigned char, 256> deck, std::string rc4key);
+
 
 // START OF MAIN FUNCTION
 
@@ -52,6 +55,7 @@ int main(int argc, char* argv[])
     std::ofstream outfile;
     int caesarshift = 0; // incase its a caesar cipher
     std::string vigenerekey;
+    std::string rc4key;
 
 
     // following bools are for which algos to use
@@ -70,6 +74,7 @@ int main(int argc, char* argv[])
     bool a1z26mode = false;
     bool xormode = false;
     bool base64mode = false;
+    bool rc4mode = false;
 
     if(argc != 4)
     { 
@@ -138,6 +143,10 @@ int main(int argc, char* argv[])
     else if(strcmp(argv[3], "-b64") == 0)
     {
         base64mode = true;
+    }
+    else if(strcmp(argv[3], "-rc4") == 0)
+    {
+        rc4mode = true;
     }
     else
     {
@@ -378,6 +387,7 @@ int main(int argc, char* argv[])
         }
     }
 
+    // BASE64 ENCRYPTION/DECRYPTION
     else if(base64mode)
     {
         if(stringmode)
@@ -404,9 +414,34 @@ int main(int argc, char* argv[])
         }
     }
 
-    // DEVLOG!!!
-    // then figure out which cipher to add next
-    // im thinking that funny zig zag one but idk lets see
+    // RC4 ENCRYPTION/DECRYPTION
+    if(rc4mode)
+    {
+        std::cout << "What's the encryption/decryption key? ";
+        std::getline(std::cin, rc4key);
+        
+        if(rc4key.length() < 1)
+        {
+            std::cout << "Inputted key must have a value";
+            return 9;
+        }
+
+        if(stringmode)
+        {
+            std::cout << "stringmode has not been added yet";
+        }
+        else if(filemode)
+        {
+            std::array<unsigned char, 256> deck;
+            for(int i = 0; i < deck.size(); i++)
+            {
+                deck[i] = i;
+            }
+
+            deck = shuffledeck(deck, rc4key);
+        }
+    }
+
 
     if(filemode && !a1z26mode) // since a1z26 mode doesnt have a proper filemode yet
     {
@@ -1102,4 +1137,25 @@ void base64filedecrypt(std::ifstream &infile, std::ofstream &outfile, std::strin
             buffer <<= 8;
         }
     } 
+}
+
+std::array<unsigned char, 256> shuffledeck(std::array<unsigned char, 256> deck, std::string rc4key)
+{
+    int swapval = 0;
+    for(int i = 0; i < 256; i++) // shuffles the "deck" of numbers
+    {
+        int tempval;
+        unsigned char keyval;
+        keyval = rc4key[i % rc4key.length()];
+        // pseudo-random number: swapval + current deck value + current keyval char
+        // all mod 256 to stay in bound
+        swapval = (swapval + deck[i] + keyval) % 256; // i think this works?
+
+        // swap deck[i] with deck[swapval]
+        tempval = deck[i];
+        deck[i] = deck[swapval];
+        deck[swapval] = tempval;
+    }
+
+    return deck; // return the value so it can update in the code itself
 }
