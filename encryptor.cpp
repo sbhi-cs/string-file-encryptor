@@ -212,6 +212,8 @@ int main(int argc, char* argv[])
         outputfile += extension;
 
         outfile.open(outputfile, std::ios::binary);
+
+        std::cin.ignore(1000, '\n'); // safety measure
     }
 
 
@@ -444,6 +446,7 @@ int main(int argc, char* argv[])
             // shuffle deck
             deck = shuffledeck(deck, rc4key);
 
+            // SEGFAULT SOMEWHERE IN THE FOLLOWING CODE
             int i = 0;
             int otherval = 0;
             while(infile.get(byte))
@@ -457,8 +460,13 @@ int main(int argc, char* argv[])
                 deck[i] = deck[otherval];
                 deck[otherval] = tempval;
 
-                int xorval = deck[i] + deck[otherval];
+                // get the xorval and xor the inputval to turn it into the outputval
+                int xorval = (deck[i] + deck[otherval]) % 256;
                 byte1 ^= xorval;
+
+                // put the outputval back into a char and write it to the outputfile
+                byte = byte1;
+                outfile.put(byte);
             }
         }
     }
