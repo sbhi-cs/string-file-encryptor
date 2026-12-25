@@ -38,10 +38,11 @@ void base64stringencrypt(std::string inputstr);
 void base64stringdecrypt(std::string inputstr);
 void base64filencrypt(std::ifstream &infile, std::ofstream &outfile);
 void base64filedecrypt(std::ifstream &infile, std::ofstream &outfile, std::string outputfile);
-// END OF FUNCTION PROTOTYPES
 
 // RC4 CIPHER PROTOTYPES
 std::array<unsigned char, 256> shuffledeck(std::array<unsigned char, 256> deck, std::string rc4key);
+void rc4fileencrypt(std::ifstream &infile, std::ofstream &outfile, std::array<unsigned char, 256> deck);
+// END OF FUNCTION PROTOTYPES
 
 
 // START OF MAIN FUNCTION
@@ -434,8 +435,6 @@ int main(int argc, char* argv[])
         }
         else if(filemode)
         {
-            char byte;
-            unsigned char byte1;
             std::array<unsigned char, 256> deck;
             for(int i = 0; i < deck.size(); i++)
             {
@@ -446,29 +445,7 @@ int main(int argc, char* argv[])
             // shuffle deck
             deck = shuffledeck(deck, rc4key);
 
-            // SEGFAULT SOMEWHERE IN THE FOLLOWING CODE
-            // OK NEVERMIND IT WORKS NOW I JUST FORGOT A MOD 256 SOMEWHERE
-            int i = 0;
-            int otherval = 0;
-            while(infile.get(byte))
-            {   // im tryna write this myself based on logic ts painful as hell i do not understand this cipher
-                byte1 = byte; // make it an unsigned char
-                i = (i+1) % 256;
-                otherval = (deck[i] + otherval) % 256;
-                
-                // swap the values
-                int tempval = deck[i];
-                deck[i] = deck[otherval];
-                deck[otherval] = tempval;
-
-                // get the xorval and xor the inputval to turn it into the outputval
-                int xorval = (deck[i] + deck[otherval]) % 256;
-                byte1 ^= xorval;
-
-                // put the outputval back into a char and write it to the outputfile
-                byte = byte1;
-                outfile.put(byte);
-            }
+            rc4fileencrypt(infile, outfile, deck);
         }
     }
 
@@ -1188,4 +1165,31 @@ std::array<unsigned char, 256> shuffledeck(std::array<unsigned char, 256> deck, 
     }
 
     return deck; // return the value so it can update in the code itself
+}
+
+void rc4fileencrypt(std::ifstream &infile, std::ofstream &outfile, std::array<unsigned char, 256> deck)
+{
+    char byte;
+    unsigned char byte1;
+    int i = 0;
+    int otherval = 0;
+    while(infile.get(byte))
+    {   // im tryna write this myself based on logic ts painful as hell i do not understand this cipher
+        byte1 = byte; // make it an unsigned char
+        i = (i+1) % 256;
+        otherval = (deck[i] + otherval) % 256;
+        
+        // swap the values
+        int tempval = deck[i];
+        deck[i] = deck[otherval];
+        deck[otherval] = tempval;
+
+        // get the xorval and xor the inputval to turn it into the outputval
+        int xorval = (deck[i] + deck[otherval]) % 256;
+        byte1 ^= xorval;
+
+        // put the outputval back into a char and write it to the outputfile
+        byte = byte1;
+        outfile.put(byte);
+    }
 }
