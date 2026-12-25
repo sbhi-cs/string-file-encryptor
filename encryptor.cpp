@@ -432,13 +432,34 @@ int main(int argc, char* argv[])
         }
         else if(filemode)
         {
+            char byte;
+            unsigned char byte1;
             std::array<unsigned char, 256> deck;
             for(int i = 0; i < deck.size(); i++)
             {
+                // initialize deck and give values from 0-255
                 deck[i] = i;
             }
 
+            // shuffle deck
             deck = shuffledeck(deck, rc4key);
+
+            int i = 0;
+            int otherval = 0;
+            while(infile.get(byte))
+            {   // im tryna write this myself based on logic ts painful as hell i do not understand this cipher
+                byte1 = byte; // make it an unsigned char
+                i = (i+1) % 256;
+                otherval += deck[i];
+                
+                // swap the values
+                int tempval = deck[i];
+                deck[i] = deck[otherval];
+                deck[otherval] = tempval;
+
+                int xorval = deck[i] + deck[otherval];
+                byte1 ^= xorval;
+            }
         }
     }
 
