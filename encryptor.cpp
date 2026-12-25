@@ -1,5 +1,6 @@
 #include <iostream>
 #include <fstream>
+#include <filesystem>
 #include <string>
 #include <cstring>
 #include <cctype>
@@ -36,6 +37,7 @@ void xorfileencrypt(std::ifstream &infile, std::ofstream &outfile, std::string x
 void base64stringencrypt(std::string inputstr);
 void base64stringdecrypt(std::string inputstr);
 void base64filencrypt(std::ifstream &infile, std::ofstream &outfile);
+void base64filedecrypt(std::ifstream &infile, std::ofstream &outfile, std::string outputfile);
 // END OF FUNCTION PROTOTYPES
 
 
@@ -387,16 +389,26 @@ int main(int argc, char* argv[])
             else if(decryptmode)
             {
                 base64stringdecrypt(inputstr);
-                // TOMORROW: FIX EDGE CASES IN base64stringdecrypt(), AND DEVLOG, THEN WORK ON FILE ENCRYPTION AND DECRYPTION
             }
         }
         else if(filemode)
         {
-            base64filencrypt(infile, outfile);
+            if(encryptmode)
+            {
+                base64filencrypt(infile, outfile);
+            }
+            else if(decryptmode)
+            {
+                base64filedecrypt(infile, outfile, outputfile);
+            }
         }
     }
 
-    if(filemode && !a1z26mode) // since a1z26 mode doesnt have a proper thing yet
+    // DEVLOG!!!
+    // then figure out which cipher to add next
+    // im thinking that funny zig zag one but idk lets see
+
+    if(filemode && !a1z26mode) // since a1z26 mode doesnt have a proper filemode yet
     {
         if(encryptmode)
         {
@@ -1020,4 +1032,74 @@ void base64filencrypt(std::ifstream &infile, std::ofstream &outfile)
             buffer <<= 6;
         }
     }
+}
+
+void base64filedecrypt(std::ifstream &infile, std::ofstream &outfile, std::string outputfile)
+{
+    uint32_t buffer = 0;
+    char byte;
+    unsigned char byte1;
+    int excesscount = 0;
+    char outputval;
+    while(infile.peek() != EOF)
+    {
+        for(int i = 0; i < 4; i++) // get the inputs in things of 6-bits
+        {
+            if(infile.get(byte))
+            {
+                buffer <<= 6; // makes space for next 6 bits to take next base64
+
+                if(byte == '=') // incase theres no more inputs to read
+                {
+                    excesscount++;
+                    byte1 = 0; // delete this and add break?
+                }
+
+                // CONVERSION OF INPUT CHARACTER TO BASE64
+                else if(byte >= 'A' && byte <= 'Z') // incase of uppercase
+                {
+                    byte1 = byte - 'A';
+                }
+                else if(byte >= 'a' && byte <= 'z') // incase of lowercase
+                {
+                    byte1 = byte - 'a';
+                    byte1 += 26;
+                }
+                else if(byte >= '0' && byte <= '9') // incase of digit
+                {
+                    byte1 = byte - '0';
+                    byte1 += 52;
+                }
+                else if(byte == '+' || byte == '-') // the '-' is for url-safe base64
+                {
+                    byte1 = 62;
+                }
+                else if(byte == '/' || byte == '_') // the '_' is for url-safe base64
+                {
+                    byte1 = 63;
+                }
+                else
+                {
+                    outfile.close();
+                    std::filesystem::remove(outputfile);
+                    std::cout << "Your input must be a valid base64 encoded file\n";
+                    std::exit(1);
+                }
+                buffer |= byte1; // gets the bytes onto the buffer
+            }
+        }
+
+        buffer <<= 8; // to get bytes to the left side
+                
+        for(int i = 0; i < 3; i++)
+        {
+            outputval = (buffer >> 24);
+            if((excesscount == 1 && i == 2) || (excesscount == 2 && i == 1))
+            {
+                break;
+            }
+            outfile.put(outputval);
+            buffer <<= 8;
+        }
+    } 
 }
