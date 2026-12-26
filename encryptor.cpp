@@ -41,6 +41,7 @@ void base64filedecrypt(std::ifstream &infile, std::ofstream &outfile, std::strin
 
 // RC4 CIPHER PROTOTYPES
 std::array<unsigned char, 256> shuffledeck(std::array<unsigned char, 256> deck, std::string rc4key);
+void rc4stringencrypt(std::string inputstr, std::array<unsigned char, 256> deck);
 void rc4fileencrypt(std::ifstream &infile, std::ofstream &outfile, std::array<unsigned char, 256> deck);
 // END OF FUNCTION PROTOTYPES
 
@@ -428,11 +429,25 @@ int main(int argc, char* argv[])
             std::cout << "Inputted key must have a value";
             return 9;
         }
-
         if(stringmode)
         {
-            std::cout << "stringmode has not been added yet";
-        }
+            if(encryptmode)
+            {
+            // stringmode is gonna work the same way as xor where it outputs hex
+            std::array <unsigned char, 256> deck;
+            for(int i = 0; i < deck.size(); i++)
+            {
+                // initialize deck and give values from 0-255 (string edition)
+                deck[i] = i;
+            }
+
+            // shuffle deck
+            deck = shuffledeck(deck, rc4key);
+
+            rc4stringencrypt(inputstr, deck);
+            }
+        }            
+        
         else if(filemode)
         {
             std::array<unsigned char, 256> deck;
@@ -1165,6 +1180,28 @@ std::array<unsigned char, 256> shuffledeck(std::array<unsigned char, 256> deck, 
     }
 
     return deck; // return the value so it can update in the code itself
+}
+
+void rc4stringencrypt(std::string inputstr, std::array<unsigned char, 256> deck)
+{
+    int oneval = 0;
+    int otherval = 0;
+    for(int i = 0; i < inputstr.length(); i++)
+    {
+        oneval = (i+1) % 256;
+        otherval = (deck[oneval] + otherval) % 256;
+        
+        // swap the values
+        int tempval = deck[oneval];
+        deck[oneval] = deck[otherval];
+        deck[otherval] = tempval;
+
+        // get the xorval and xor the inputval to turn it into the outputval
+        int xorval = (deck[oneval] + deck[otherval]) % 256;
+                
+        unsigned char hexdec = (inputstr[i] ^ xorval);
+        std::cout << std::format("{:#04x}", hexdec) << " "; // prints out the encrypted char AS A HEX VALUE not as the actual char since that would be weird
+    }
 }
 
 void rc4fileencrypt(std::ifstream &infile, std::ofstream &outfile, std::array<unsigned char, 256> deck)
