@@ -42,6 +42,7 @@ void base64filedecrypt(std::ifstream &infile, std::ofstream &outfile, std::strin
 // RC4 CIPHER PROTOTYPES
 std::array<unsigned char, 256> shuffledeck(std::array<unsigned char, 256> deck, std::string rc4key);
 void rc4stringencrypt(std::string inputstr, std::array<unsigned char, 256> deck);
+void rc4stringdecrypt(std::string inputstr, std::array<unsigned char, 256> deck);
 void rc4fileencrypt(std::ifstream &infile, std::ofstream &outfile, std::array<unsigned char, 256> deck);
 // END OF FUNCTION PROTOTYPES
 
@@ -431,8 +432,6 @@ int main(int argc, char* argv[])
         }
         if(stringmode)
         {
-            if(encryptmode)
-            {
             // stringmode is gonna work the same way as xor where it outputs hex
             std::array <unsigned char, 256> deck;
             for(int i = 0; i < deck.size(); i++)
@@ -444,7 +443,14 @@ int main(int argc, char* argv[])
             // shuffle deck
             deck = shuffledeck(deck, rc4key);
 
-            rc4stringencrypt(inputstr, deck);
+            if(encryptmode)
+            {
+                // encrypt string
+                rc4stringencrypt(inputstr, deck);
+            }
+            else if(decryptmode)
+            {
+                rc4stringdecrypt(inputstr, deck);
             }
         }            
         
@@ -1202,6 +1208,62 @@ void rc4stringencrypt(std::string inputstr, std::array<unsigned char, 256> deck)
         unsigned char hexdec = (inputstr[i] ^ xorval);
         std::cout << std::format("{:#04x}", hexdec) << " "; // prints out the encrypted char AS A HEX VALUE not as the actual char since that would be weird
     }
+}
+
+void rc4stringdecrypt(std::string inputstr, std::array<unsigned char, 256> deck)
+{
+    std::string hexvalues;
+    int hexdec = 0;
+    for(int i = 0; i < inputstr.length(); i+=5) // to get all the inputs and check they hex
+    {
+        if(inputstr[i] == '0' && std::tolower(inputstr[i+1]) == 'x' && std::isxdigit(inputstr[i+2]) && std::isxdigit(inputstr[i+3]) && (inputstr[i+4] == ' ' || i+4 <= inputstr.length()))
+        {
+            // checks exactly if its proper syntax for the inputs for hex
+                    
+            for(int j = 0; j < 2; j++) // we have the this to loop twice, once for the 10s of hex and once for the 2s
+            {
+                if(std::isdigit(inputstr[i+2+j]))
+                {
+                    hexdec *= 16; // mult by 16 since we converting from hex
+                    hexdec += (inputstr[i+2+j] - '0');
+                }
+                else
+                {
+                    hexdec *= 16;
+                    hexdec += (tolower(inputstr[i+2+j]) - 'a' + 10); // turns into hex value from alphabet
+                }
+            }
+            hexvalues.push_back(hexdec);
+            hexdec = 0;
+        }
+        else
+        {
+            std::cout << "Decryption of RC4 cipher must be in a hex format starting with '0x', and each separated with a space \n";
+            std::cout << "Digits must also be 2 digits, so unfortunately no inputs like '0x3\n";
+            std::cout << "For example: '0x00 0x52 0x1a' would all be valid\n";
+            std::cout << "Program Terminating: Please run the program again with proper syntax\n";
+            std::exit(1);
+        }
+    }
+    int oneval = 0;
+    int otherval = 0;
+    for(int i = 0; i < hexvalues.length(); i++)
+    {
+        oneval = (i+1) % 256;
+        otherval = (deck[oneval] + otherval) % 256;
+    
+        // swap the values
+        int tempval = deck[oneval];
+        deck[oneval] = deck[otherval];
+        deck[otherval] = tempval;
+
+        // get the xorval and xor the inputval to turn it into the outputval
+        int xorval = (deck[oneval] + deck[otherval]) % 256;
+        
+        unsigned char hexdec1 = (hexvalues[i] ^ xorval);
+        std::cout << char(hexdec1);
+    }
+    std::cout << "\n";
 }
 
 void rc4fileencrypt(std::ifstream &infile, std::ofstream &outfile, std::array<unsigned char, 256> deck)
