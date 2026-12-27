@@ -44,6 +44,10 @@ std::array<unsigned char, 256> shuffledeck(std::array<unsigned char, 256> deck, 
 void rc4stringencrypt(std::string inputstr, std::array<unsigned char, 256> deck);
 void rc4stringdecrypt(std::string inputstr, std::array<unsigned char, 256> deck);
 void rc4fileencrypt(std::ifstream &infile, std::ofstream &outfile, std::array<unsigned char, 256> deck);
+
+// ROT47 CIPHER PROTOTYPES
+void rot47stringencrypt(std::string inputstr);
+
 // END OF FUNCTION PROTOTYPES
 
 
@@ -78,6 +82,7 @@ int main(int argc, char* argv[])
     bool xormode = false;
     bool base64mode = false;
     bool rc4mode = false;
+    bool rot47mode = false;
 
     if(argc != 4)
     { 
@@ -150,6 +155,10 @@ int main(int argc, char* argv[])
     else if(strcmp(argv[3], "-rc4") == 0)
     {
         rc4mode = true;
+    }
+    else if(strcmp(argv[3], "-rot47") == 0)
+    {
+        rot47mode = true;
     }
     else
     {
@@ -420,8 +429,11 @@ int main(int argc, char* argv[])
     }
 
     // RC4 ENCRYPTION/DECRYPTION
-    if(rc4mode)
+    else if(rc4mode)
     {
+        // rc4 is cool because its symmetric
+        // idk if thats the actual word for a cipher that if you do the cipher on the text twice (with same key) itll just decrypt itself
+        // but yea it does that :D
         std::cout << "What's the encryption/decryption key? ";
         std::getline(std::cin, rc4key);
         
@@ -470,6 +482,22 @@ int main(int argc, char* argv[])
         }
     }
 
+    // ROT47 ENCRYPTION
+    else if(rot47mode)
+    {
+        if(stringmode)
+        {
+            rot47stringencrypt(inputstr);
+        }
+        else if(filemode)
+        {
+            std::cout << "Filemode for ROT47 cipher hasn't been added yet";
+            return 10;
+        }
+    }
+    // IF NOT JUST JUST WRITE README AND GET TO 12HRS
+    // BUT FIRST DEVLOG!!!
+
 
     if(filemode && !a1z26mode) // since a1z26 mode doesnt have a proper filemode yet
     {
@@ -488,6 +516,7 @@ int main(int argc, char* argv[])
     // 3 IS CAESARSHIFT PARSING ERROR
 
     // NOTE FOR README: UTF-8 IS NON-COMPATIBLE
+    // goddamn why is the c++ compiler so slow
 }
 
 int parsecaesarshift(std::string tempshiftinput)
@@ -1291,4 +1320,33 @@ void rc4fileencrypt(std::ifstream &infile, std::ofstream &outfile, std::array<un
         byte = byte1;
         outfile.put(byte);
     }
+}
+
+void rot47stringencrypt(std::string inputstr)
+{
+    unsigned char mutater;
+    std::string outputstr = "";
+    for(int i = 0; i < inputstr.length(); i++)
+    {
+        if(inputstr[i] == ' ') // if its a spacebar jst keep it same
+        {
+            outputstr.push_back(' ');
+            continue; // and go to next char
+        }
+        mutater = inputstr[i];
+        // we first add 47 because thats what the cipher does
+        mutater += 47;
+                
+        if(mutater > 126) // 126 is the last readable ASCII value
+        {
+            // minus 33 and mod 94 to give it a value from 0-93
+            mutater = ((mutater - 33) % 94);
+            // then add 33 back to give it a readable ascii value (since 33 is the first readable ascii value taht isnt spacebar)
+            mutater += 33;
+        }
+                
+        outputstr.push_back(mutater);
+        // shift each guy 47 letters and wrap if its too far
+    }
+    std::cout << outputstr << "\n";
 }
