@@ -137,8 +137,7 @@
     * An example of a properly formatted hex input is as follows: "0x00 0x53 0xa6 0x3f"
 
 ## How to run this program?
-1. Download the program for your OS at the release link: <https://github.com/sbhi-cs/string-file-encryptor/releases/tag/V1.0>
-* UPDATE THIS RELEASE LINK WHEN MAKING THE NEW RELEASE!!!
+1. Download the program for your OS at the release link: <https://github.com/sbhi-cs/string-file-encryptor/releases/tag/V1.1>
     * When downloading, save it in a folder or area you will remember!!
 2. Open your computers terminal window, and navigate to the folder where you saved the program
     * This can most simply be done by finding the folder the program is saved in, right clicking on it, and selecting the "open in terminal" option (not sure if this is how it works on linux though)
