@@ -145,7 +145,14 @@
 3. In the terminal window, run the program **WITH** the 3 CLI arguments
     * Windows: ./encryptor-windows.exe -e -s -c (change arguments to whatever you need it to be)
     * Linux: ./encryptor-linux -e -s -c (change arguments to whatever you need it to be)
-### BOOM! You can now encrypt whatever you want with these 3 ciphers!!
+# BOOM! You can now encrypt whatever you want with these 3 ciphers!!
+
+## Slight Disclaimer:
+* Just note though: Don't encrypt anything serious with this, all of the implemented ciphers are breakable
+* Not to mention I wrote all these ciphers by hand, which is breaking the #1 rule of cryptography (I think)
+* It's just a fun little CLI toy to play around with and mess with random ciphers
+* Maybe even to just encrypt non-serious files and send them to your friends to mess with them :D
+* Just don't put all your faith in these ciphers, they've been broken before, just a disclaimer
 
 ## Why did I make this?
 * I sorta just knew about some ciphers and wanted to implement them in code
