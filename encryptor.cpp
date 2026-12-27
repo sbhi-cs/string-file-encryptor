@@ -491,8 +491,28 @@ int main(int argc, char* argv[])
         }
         else if(filemode)
         {
-            std::cout << "Filemode for ROT47 cipher hasn't been added yet";
-            return 10;
+            char byte;
+            unsigned char byte1;
+            while(infile.get(byte))
+            {
+                byte1 = byte;
+
+                if(byte1 >= 33 && byte1 <= 127)
+                {
+                    byte1 += 47;
+                    byte1 %= 256;
+                    if(byte1 > 126)
+                    {
+                        // minus 33 and mod 94 to give it a value from 0-93
+                        byte1 = ((byte1 - 33) % 94);
+                        // then add 33 back to give it a readable ascii value (since 33 is the first readable ascii value taht isnt spacebar)
+                        byte1 += 33;
+                    }
+                }
+
+                byte = byte1;
+                outfile.put(byte);
+            }
         }
     }
     // IF NOT JUST JUST WRITE README AND GET TO 12HRS
